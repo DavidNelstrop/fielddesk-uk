@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#163024" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="FieldDesk UK" />
+<link rel="manifest" href="./manifest.json" />
+<link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+<title>FieldDesk UK — Barchart + AHDB Auto-Sync App</title>
+<style>
+  :root {
+    --bg: #f4f5f0;
+    --card: #ffffff;
+    --green-900: #132a1e;
+    --green-800: #1b3d2c;
+    --green-700: #25543c;
+    --green-100: #e7f1eb;
+    --gold-500: #c98f1e;
+    --gold-400: #e5b344;
+    --gold-100: #fbf3df;
+    --ink: #1a2420;
+    --muted: #5a6a62;
+    --border: #dfe4dd;
+    --up: #15803d;
+    --up-bg: #dcfce7;
+    --down: #b91c1c;
+    --down-bg: #fee2e2;
+    --warn: #b45309;
+    --warn-bg: #fef3c7;
+    --radius: 14px;
+    --shadow: 0 2px 10px rgba(19, 42, 30, 0.06);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg); color: var(--ink);
+    padding-bottom: calc(76px + env(safe-area-inset-bottom)); line-height: 1.45;
+  }
+  header {
+    position: sticky; top: 0; z-index: 40;
+    background: var(--green-900); color: #fff;
+    padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.18);
+  }
+  .header-row { max-width: 1120px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-mark {
+    width: 34px; height: 34px; border-radius: 9px;
+    background: linear-gradient(135deg, var(--gold-400), var(--gold-500));
+    color: var(--green-900); font-weight: 800; font-size: 14px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .brand h1 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.2px; }
+  .brand small { display: block; font-size: 11px; color: #a7c4b5; }
+  .header-actions { display: flex; gap: 7px; align-items: center; }
+  .btn { border: none; border-radius: 9px; cursor: pointer; font-weight: 600; font-size: 12.5px; padding: 8px 11px; display: inline-flex; align-items: center; gap: 5px; transition: transform .1s; }
+  .btn:active { transform: scale(0.97); }
+  .btn-gold { background: var(--gold-400); color: var(--green-900); }
+  .btn-ghost { background: rgba(255,255,255,0.12); color: #fff; }
+  .btn-green { background: var(--green-800); color: #fff; }
+  .btn-outline { background: #fff; color: var(--green-800); border: 1px solid var(--border); }
+  .btn-sm { padding: 6px 9px; font-size: 12px; }
+
+  .live-strip { background: var(--green-800); color: #e6f2ec; font-size: 12px; border-top: 1px solid rgba(255,255,255,0.08); }
+  .live-strip-inner { max-width: 1120px; margin: 0 auto; padding: 7px 14px; display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; align-items: center; }
+  .live-strip-inner::-webkit-scrollbar { display: none; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; background: rgba(255,255,255,0.09); padding: 4px 9px; border-radius: 999px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+  .dot-live { background: #4ade80; box-shadow: 0 0 6px #4ade80; }
+  .dot-warn { background: #fbbf24; }
+  .dot-manual { background: #93c5fd; }
+
+  .desktop-nav { display: none; max-width: 1120px; margin: 14px auto 0; padding: 0 14px; gap: 8px; }
+  @media (min-width: 760px) { .desktop-nav { display: flex; } .bottom-nav { display: none !important; } body { padding-bottom: 32px; } }
+  .dtab { background: #fff; border: 1px solid var(--border); color: var(--muted); padding: 9px 15px; border-radius: 10px; font-weight: 600; font-size: 13.5px; cursor: pointer; }
+  .dtab.active { background: var(--green-800); color: #fff; border-color: var(--green-800); }
+
+  main { max-width: 1120px; margin: 14px auto; padding: 0 14px; }
+  .view { display: none; }
+  .view.active { display: block; animation: fadeIn .18s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+
+  .grid-kpi { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+  @media (min-width: 720px) { .grid-kpi { grid-template-columns: repeat(5, 1fr); } }
+  .grid-2 { display: grid; grid-template-columns: 1fr; gap: 14px; margin-bottom: 14px; }
+  @media (min-width: 820px) { .grid-2 { grid-template-columns: 1.35fr 1fr; } }
+  .grid-eq { display: grid; grid-template-columns: 1fr; gap: 14px; margin-bottom: 14px; }
+  @media (min-width: 780px) { .grid-eq { grid-template-columns: 1fr 1fr; } }
+
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); margin-bottom: 14px; }
+  .card h2 { margin: 0 0 10px; font-size: 15.5px; color: var(--green-900); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .sub { font-size: 12px; color: var(--muted); font-weight: 400; }
+
+  .kpi { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; box-shadow: var(--shadow); cursor: pointer; }
+  .kpi.selected { border: 2px solid var(--green-700); background: #fbfdf9; }
+  .kpi-label { font-size: 11.5px; color: var(--muted); font-weight: 600; display: flex; justify-content: space-between; gap: 4px; }
+  .kpi-val { font-size: 21px; font-weight: 800; color: var(--green-900); margin: 4px 0 2px; letter-spacing: -0.4px; }
+  .kpi-sub { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
+
+  .badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+  .b-up { background: var(--up-bg); color: var(--up); }
+  .b-down { background: var(--down-bg); color: var(--down); }
+  .b-warn { background: var(--warn-bg); color: var(--warn); }
+  .b-live { background: #dcfce7; color: #166534; }
+  .b-manual { background: #e0f2fe; color: #075985; }
+  .b-neutral { background: #eef2ef; color: var(--muted); }
+
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--border); }
+  th { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.3px; color: var(--muted); background: #f9faf8; }
+  tr.highlight { background: var(--gold-100); font-weight: 600; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+  label.fl { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+  input, select, textarea { width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 9px; font-size: 14px; font-family: inherit; background: #fff; color: var(--ink); }
+  input[type="checkbox"] { width: auto; transform: scale(1.2); }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--green-700); border-color: transparent; }
+  .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 10px; }
+  @media (min-width: 640px) { .form-grid-3 { grid-template-columns: repeat(3, 1fr); } }
+
+  .alert { padding: 11px 13px; border-radius: 11px; font-size: 13px; margin-bottom: 12px; display: flex; align-items: flex-start; gap: 10px; }
+  .alert-green { background: var(--green-100); border: 1px solid #bcd8c7; color: var(--green-900); }
+  .alert-gold { background: var(--gold-100); border: 1px solid #ead29b; color: #5c3d07; }
+  .alert-warn { background: var(--warn-bg); border: 1px solid #fcd34d; color: #78350f; }
+
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .chip { border: 1px solid var(--border); background: #fff; color: var(--muted); padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .chip.active { background: var(--green-800); color: #fff; border-color: var(--green-800); }
+
+  .news-card { border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; background: #fff; }
+  .news-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 5px; font-size: 11.5px; color: var(--muted); }
+  .news-title { font-weight: 700; font-size: 14px; color: var(--green-900); margin: 0 0 6px; }
+  .news-title a { color: inherit; text-decoration: none; }
+  .news-title a:hover { text-decoration: underline; }
+  .takeaway { background: #f6f8f5; border-left: 3px solid var(--gold-500); padding: 7px 10px; border-radius: 0 8px 8px 0; font-size: 12.5px; color: var(--ink); }
+
+  .wx-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; background: linear-gradient(135deg, #163024, #214a36); color: #fff; padding: 12px 14px; border-radius: var(--radius); margin-bottom: 14px; }
+  .wx-main { display: flex; align-items: center; gap: 12px; }
+  .wx-temp { font-size: 26px; font-weight: 800; color: var(--gold-400); }
+
+  .chart-box { width: 100%; overflow: hidden; }
+  svg.chart { width: 100%; height: auto; display: block; }
+
+  .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 50; background: #fff; border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); box-shadow: 0 -2px 12px rgba(0,0,0,0.06); }
+  .bnav-btn { border: none; background: transparent; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10.5px; font-weight: 600; padding: 4px 2px; cursor: pointer; }
+  .bnav-btn .ico { font-size: 18px; line-height: 1.1; }
+  .bnav-btn.active { color: var(--green-800); }
+
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(12, 26, 19, 0.6); z-index: 80; display: none; align-items: flex-end; justify-content: center; }
+  @media (min-width: 680px) { .modal-backdrop { align-items: center; padding: 20px; } }
+  .modal-backdrop.open { display: flex; }
+  .modal { background: #fff; width: 100%; max-width: 640px; max-height: 90vh; overflow-y: auto; border-radius: 18px 18px 0 0; padding: 16px; }
+  @media (min-width: 680px) { .modal { border-radius: 16px; } }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .modal-head h2 { margin: 0; font-size: 17px; color: var(--green-900); }
+
+  .toast { position: fixed; bottom: 86px; left: 50%; transform: translateX(-50%); background: var(--green-900); color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 600; z-index: 100; display: none; box-shadow: 0 6px 20px rgba(0,0,0,0.25); }
+  .toast.show { display: block; }
+  .result-big { font-size: 26px; font-weight: 800; color: var(--green-900); }
+  .stat-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px dashed var(--border); font-size: 13.5px; gap: 8px; }
+  .stat-row:last-child { border-bottom: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-row">
+    <div class="brand">
+      <div class="brand-mark">FD</div>
+      <div>
+        <h1>FieldDesk UK</h1>
+        <small id="hdr-sub">Barchart + AHDB Auto-Sync Desk</small>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-ghost" id="btn-sync" onclick="syncAllLive()">↻ Sync All</button>
+      <button class="btn btn-gold" onclick="openUpdateModal()">⚙ Basis &amp; Prices</button>
+    </div>
+  </div>
+</header>
+
+<div class="live-strip">
+  <div class="live-strip-inner">
+    <span class="pill" id="pill-futures"><span class="dot dot-warn"></span> Futures: syncing…</span>
+    <span class="pill" id="pill-fx"><span class="dot dot-warn"></span> GBP/EUR: loading…</span>
+    <span class="pill" id="pill-usd"><span class="dot dot-warn"></span> GBP/USD: loading…</span>
+    <span class="pill" id="pill-macro"><span class="dot dot-live"></span> Brent: $84.77</span>
+    <span class="pill" id="pill-news"><span class="dot dot-warn"></span> UK News: syncing…</span>
+    <span class="pill" id="pill-wx"><span class="dot dot-warn"></span> Store Air: syncing…</span>
+  </div>
+</div>
+
+<nav class="desktop-nav">
+  <button class="dtab active" data-view="overview" onclick="switchView('overview')">📊 Overview</button>
+  <button class="dtab" data-view="futures" onclick="switchView('futures')">📈 Futures &amp; Carry</button>
+  <button class="dtab" data-view="premiums" onclick="switchView('premiums')">🌾 Premiums &amp; Spec</button>
+  <button class="dtab" data-view="news" onclick="switchView('news')">📰 Live News &amp; Shocks</button>
+  <button class="dtab" data-view="store" onclick="switchView('store')">🏚️ My Grain Store</button>
+</nav>
+
+<main>
+  <section id="view-overview" class="view active">
+    <div id="target-alert-banner"></div>
+
+    <div class="wx-bar">
+      <div class="wx-main">
+        <div class="wx-temp" id="wx-temp">--°C</div>
+        <div>
+          <div style="font-weight:700;font-size:13.5px;" id="wx-loc">Lincolnshire Grain Store Air Check</div>
+          <div style="font-size:12px;color:#cde0d5;" id="wx-desc">Fetching free Open-Meteo weather…</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span class="badge b-live" id="wx-fan-badge">Checking fans…</span>
+        <button class="btn btn-ghost btn-sm" onclick="openUpdateModal('settings')">⚙ Farm</button>
+      </div>
+    </div>
+
+    <div class="grid-kpi" id="kpi-grid"></div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>
+          <span id="chart-title">UK Feed Wheat — Price Trend</span>
+          <span class="badge b-live" id="chart-source-badge">Auto-Sync History</span>
+        </h2>
+        <div class="chips" id="chart-crop-chips">
+          <button class="chip active" onclick="setChartCrop('feedWheat')">Feed Wheat</button>
+          <button class="chip" onclick="setChartCrop('millingWheat')">Milling Wheat</button>
+          <button class="chip" onclick="setChartCrop('osr')">OSR</button>
+          <button class="chip" onclick="setChartCrop('maltingBarley')">Malting Barley</button>
+          <button class="chip" onclick="setChartCrop('gbpEur')">Live GBP/EUR (30d)</button>
+        </div>
+        <div class="chart-box" id="overview-chart"></div>
+      </div>
+
+      <div class="card">
+        <h2>Live £0/mo Automation Status <span class="badge b-live">Auto</span></h2>
+        <div class="stat-row">
+          <span><strong>Futures (LW, ML, XR, SW)</strong><br><span class="sub" id="st-fut-sub">Barchart primary + AHDB fallback</span></span>
+          <span class="badge b-live" id="st-fut">Checking…</span>
+        </div>
+        <div class="stat-row">
+          <span><strong>Ex-Farm Spot Derivation</strong><br><span class="sub" id="st-basis-sub">Auto-linked to futures + your basis</span></span>
+          <button class="btn btn-outline btn-sm" onclick="openUpdateModal('basis')">Edit Basis</button>
+        </div>
+        <div class="stat-row">
+          <span><strong>GBP/EUR &amp; GBP/USD FX</strong><br><span class="sub">Frankfurter (ECB reference)</span></span>
+          <span class="badge b-live" id="st-fx">Live</span>
+        </div>
+        <div class="stat-row">
+          <span><strong>UK Farming &amp; Grain News</strong><br><span class="sub">Agriland, Farmers Guide, Defra RSS</span></span>
+          <span class="badge b-live" id="st-news">Live</span>
+        </div>
+        <div class="stat-row">
+          <span><strong>Grain Store Ambient Air</strong><br><span class="sub">Open-Meteo hourly cooling slots</span></span>
+          <span class="badge b-live" id="st-wx">Live</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span>UK Regional Ex-Farm Guide (£/t)</span>
+        <span class="sub">Tap your region to highlight</span>
+      </h2>
+      <div class="table-wrap"><table id="regional-table"></table></div>
+    </div>
+  </section>
+
+  <section id="view-futures" class="view">
+    <div class="card">
+      <h2>
+        <span>Multi-Month Futures Curves</span>
+        <span class="badge b-live" id="fut-updated-badge">Auto-Synced</span>
+      </h2>
+      <div class="chips" id="futures-market-chips">
+        <button class="chip active" onclick="setFuturesMarket('iceWheat')">UK Feed Wheat — LW (£/t)</button>
+        <button class="chip" onclick="setFuturesMarket('matifWheat')">MATIF Milling — ML (Live £/t)</button>
+        <button class="chip" onclick="setFuturesMarket('matifOsr')">MATIF Rapeseed — XR (Live £/t)</button>
+        <button class="chip" onclick="setFuturesMarket('iceSugar')">White Sugar #5 — SW (Live £/t)</button>
+      </div>
+      <div class="chart-box" id="futures-chart"></div>
+      <div class="table-wrap" style="margin-top:10px;"><table id="futures-table"></table></div>
+    </div>
+
+    <div class="card">
+      <h2>Store vs. Sell — Carry Calculator</h2>
+      <p class="sub" style="margin-top:-4px;margin-bottom:12px;">Pre-filled from your latest ICE London Feed Wheat (LW) futures curve.</p>
+      <div class="form-grid form-grid-3">
+        <div><label class="fl">Nearby Contract (£/t)</label><input type="number" step="0.25" id="c-near" value="202.25" oninput="calcCarry()" /></div>
+        <div><label class="fl">Deferred Contract (£/t)</label><input type="number" step="0.25" id="c-far" value="210.25" oninput="calcCarry()" /></div>
+        <div><label class="fl">Months to Hold</label><input type="number" step="1" min="1" max="18" id="c-months" value="6" oninput="calcCarry()" /></div>
+        <div><label class="fl">Storage &amp; Cooling (£/t/mo)</label><input type="number" step="0.1" id="c-store" value="1.15" oninput="calcCarry()" /></div>
+        <div><label class="fl">Working Capital / Overdraft (%)</label><input type="number" step="0.25" id="c-rate" value="6.5" oninput="calcCarry()" /></div>
+        <div><label class="fl">Expected Basis Change (£/t)</label><input type="number" step="0.5" id="c-basis" value="2.00" oninput="calcCarry()" /></div>
+      </div>
+      <div id="carry-output" class="alert alert-green" style="margin-top:10px;"></div>
+    </div>
+  </section>
+
+  <section id="view-premiums" class="view">
+    <div class="grid-eq">
+      <div class="card">
+        <h2>Group 1 Milling Wheat Pricer</h2>
+        <div class="form-grid">
+          <div><label class="fl">Base Feed Ex-Farm (£/t)</label><input type="number" id="mw-base" value="196.25" oninput="calcPremiums()" /></div>
+          <div><label class="fl">Full Spec G1 Premium (£/t)</label><input type="number" id="mw-prem" value="34" oninput="calcPremiums()" /></div>
+          <div><label class="fl">Protein (%)</label><input type="number" step="0.1" id="mw-prot" value="13.2" oninput="calcPremiums()" /></div>
+          <div><label class="fl">Hagberg (sec)</label><input type="number" id="mw-hag" value="275" oninput="calcPremiums()" /></div>
+          <div><label class="fl">Specific Weight (kg/hl)</label><input type="number" step="0.5" id="mw-spw" value="78" oninput="calcPremiums()" /></div>
+          <div><label class="fl">Moisture (%)</label><input type="number" step="0.1" id="mw-moist" value="14.5" oninput="calcPremiums()" /></div>
+        </div>
+        <div id="mw-result" class="alert alert-green"></div>
+      </div>
+
+      <div class="card">
+        <h2>Oilseed Rape (FOSFA Oil Bonus)</h2>
+        <div class="form-grid">
+          <div><label class="fl">Base Ex-Farm OSR (£/t @ 40% oil)</label><input type="number" id="osr-base" value="418" oninput="calcPremiums()" /></div>
+          <div><label class="fl">Tested Oil Content (%)</label><input type="number" step="0.1" id="osr-oil" value="44.2" oninput="calcPremiums()" /></div>
+          <div><label class="fl">Moisture (% — max 9%)</label><input type="number" step="0.1" id="osr-moist" value="8.4" oninput="calcPremiums()" /></div>
+          <div><label class="fl">Admixture (% — base 2%)</label><input type="number" step="0.1" id="osr-admix" value="1.6" oninput="calcPremiums()" /></div>
+        </div>
+        <div id="osr-result" class="alert alert-gold"></div>
+      </div>
+
+      <div class="card">
+        <h2>Spring Malting Barley Pricer</h2>
+        <div class="form-grid">
+          <div><label class="fl">Feed Barley Base (£/t)</label><input type="number" id="mb-base" value="172.25" oninput="calcPremiums()" /></div>
+          <div><label class="fl">Malting Premium (£/t)</label><input type="number" id="mb-prem" value="28" oninput="calcPremiums()" /></div>
+          <div><label class="fl">Grain Nitrogen (%)</label><input type="number" step="0.05" id="mb-nitro" value="1.65" oninput="calcPremiums()" /></div>
+          <div><label class="fl">Screenings &lt;2.25mm (%)</label><input type="number" step="0.5" id="mb-scr" value="4.0" oninput="calcPremiums()" /></div>
+        </div>
+        <div id="mb-result" class="alert alert-green"></div>
+      </div>
+
+      <div class="card">
+        <h2>British Sugar Beet Contract Estimator</h2>
+        <div class="form-grid">
+          <div><label class="fl">Base Contract (£/adj t @ 16%)</label><input type="number" step="0.5" id="sb-base" value="33.00" oninput="calcPremiums()" /></div>
+          <div><label class="fl">Delivered Sugar Content (%)</label><input type="number" step="0.1" id="sb-sug" value="17.4" oninput="calcPremiums()" /></div>
+          <div><label class="fl">Market-Linked Bonus (£/t)</label><input type="number" step="0.25" id="sb-bonus" value="1.80" oninput="calcPremiums()" /></div>
+          <div><label class="fl">Late Delivery Allowance (£/t)</label><input type="number" step="0.25" id="sb-late" value="1.25" oninput="calcPremiums()" /></div>
+        </div>
+        <div id="sb-result" class="alert alert-gold"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-news" class="view">
+    <div class="card">
+      <h2>
+        <span>What-If Market Shock Simulator</span>
+        <span class="sub">Linked to your unsold store</span>
+      </h2>
+      <div class="chips">
+        <button class="chip" onclick="applyShock(-10, -18, 0.03, 'Sterling rallies +3% on BoE hold')">Sterling +3%</button>
+        <button class="chip" onclick="applyShock(14, 24, -0.02, 'Black Sea / Baltic export disruption')">Black Sea Spike</button>
+        <button class="chip" onclick="applyShock(-8, -12, 0.00, 'Bearish USDA WASDE supply hike')">Bearish WASDE</button>
+        <button class="chip" onclick="applyShock(11, 30, -0.01, 'UK/EU wet spring cuts arable output')">EU Weather Rally</button>
+        <button class="chip" onclick="applyShock(0, 0, 0, 'Reset baseline')">Reset</button>
+      </div>
+      <div class="form-grid form-grid-3">
+        <div><label class="fl">Wheat/Barley Move (£/t): <strong id="sh-w-lbl">£0</strong></label><input type="range" min="-35" max="45" value="0" id="sh-w" oninput="renderShock()" /></div>
+        <div><label class="fl">OSR Move (£/t): <strong id="sh-o-lbl">£0</strong></label><input type="range" min="-60" max="75" value="0" id="sh-o" oninput="renderShock()" /></div>
+        <div><label class="fl">GBP/EUR Shift: <strong id="sh-fx-lbl">0%</strong></label><input type="range" min="-8" max="8" value="0" id="sh-fx" oninput="renderShock()" /></div>
+      </div>
+      <div id="shock-output" class="alert alert-gold"></div>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span>Live UK Farming &amp; Grain News</span>
+        <button class="btn btn-outline btn-sm" onclick="fetchLiveNews(true)">↻ Refresh Feeds</button>
+      </h2>
+      <div class="chips" id="news-filter-chips">
+        <button class="chip active" onclick="setNewsFilter('all')">All</button>
+        <button class="chip" onclick="setNewsFilter('wheat')">Wheat &amp; Cereals</button>
+        <button class="chip" onclick="setNewsFilter('osr')">Oilseeds</button>
+        <button class="chip" onclick="setNewsFilter('barley')">Barley &amp; Sugar</button>
+        <button class="chip" onclick="setNewsFilter('policy')">Inputs &amp; Policy</button>
+      </div>
+      <div id="news-list"></div>
+    </div>
+  </section>
+
+  <section id="view-store" class="view">
+    <div class="grid-eq" style="margin-bottom:0;">
+      <div class="card">
+        <h2>Store Mark-to-Market Value</h2>
+        <div class="result-big" id="store-total-val">£0</div>
+        <div class="sub" id="store-sub-val">Calculating unsold inventory…</div>
+      </div>
+      <div class="card">
+        <h2>Add Grain Lot to Store</h2>
+        <div class="form-grid">
+          <div>
+            <label class="fl">Commodity</label>
+            <select id="lot-crop">
+              <option value="feedWheat">Feed Wheat</option>
+              <option value="millingWheat">Group 1 Milling Wheat</option>
+              <option value="feedBarley">Feed Barley</option>
+              <option value="maltingBarley">Malting Barley</option>
+              <option value="osr">Oilseed Rape</option>
+            </select>
+          </div>
+          <div><label class="fl">Bay / Lot Name</label><input type="text" id="lot-name" placeholder="e.g. Bay 3 Crusoe" /></div>
+          <div><label class="fl">Unsold Tonnes (t)</label><input type="number" id="lot-tonnes" value="250" /></div>
+          <div><label class="fl">Target Sell Price (£/t)</label><input type="number" id="lot-target" value="210" /></div>
+        </div>
+        <button class="btn btn-green" style="width:100%;justify-content:center;" onclick="addGrainLot()">+ Save Lot Privately on Phone</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span>On-Farm Unsold Inventory</span>
+        <span class="sub">100% private — stored only on your phone</span>
+      </h2>
+      <div class="table-wrap"><table id="store-table"></table></div>
+    </div>
+  </section>
+</main>
+
+<nav class="bottom-nav">
+  <button class="bnav-btn active" data-view="overview" onclick="switchView('overview')"><span class="ico">📊</span>Overview</button>
+  <button class="bnav-btn" data-view="futures" onclick="switchView('futures')"><span class="ico">📈</span>Futures</button>
+  <button class="bnav-btn" data-view="premiums" onclick="switchView('premiums')"><span class="ico">🌾</span>Premiums</button>
+  <button class="bnav-btn" data-view="news" onclick="switchView('news')"><span class="ico">📰</span>News</button>
+  <button class="bnav-btn" data-view="store" onclick="switchView('store')"><span class="ico">🏚️</span>Store</button>
+</nav>
+
+<div class="modal-backdrop" id="update-modal" onclick="if(event.target===this) closeUpdateModal()">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>Basis, Quotes &amp; Farm Settings</h2>
+      <button class="btn btn-outline btn-sm" onclick="closeUpdateModal()">✕ Close</button>
+    </div>
+
+    <div class="chips">
+      <button class="chip active" id="mtab-btn-basis" onclick="switchModalTab('basis')">Auto Basis Link</button>
+      <button class="chip" id="mtab-btn-quick" onclick="switchModalTab('quick')">Manual Override</button>
+      <button class="chip" id="mtab-btn-backup" onclick="switchModalTab('backup')">Backup</button>
+      <button class="chip" id="mtab-btn-settings" onclick="switchModalTab('settings')">Farm &amp; Feed URL</button>
+    </div>
+
+    <div id="mtab-basis">
+      <div class="alert alert-green" style="margin-bottom:10px;">
+        <input type="checkbox" id="b-autolink" />
+        <label for="b-autolink" style="cursor:pointer;"><strong>Auto-update Ex-Farm Spot prices from daily Futures</strong><br><span class="sub">Spot KPIs &amp; Grain Store value track Barchart/AHDB futures automatically using your local basis below.</span></label>
+      </div>
+      <div class="form-grid">
+        <div><label class="fl">Feed Wheat Basis vs ICE Near (£/t)</label><input type="number" step="0.5" id="b-fw" /></div>
+        <div><label class="fl">G1 Milling Premium over Feed (£/t)</label><input type="number" step="0.5" id="b-mw" /></div>
+        <div><label class="fl">Feed Barley vs Feed Wheat (£/t)</label><input type="number" step="0.5" id="b-fb" /></div>
+        <div><label class="fl">Malting Prem over Feed Barley (£/t)</label><input type="number" step="0.5" id="b-mb" /></div>
+        <div><label class="fl">OSR Basis vs MATIF £/t Near (£/t)</label><input type="number" step="0.5" id="b-osr" /></div>
+        <div><label class="fl">Sugar Beet Contract Est. (£/t)</label><input type="number" step="0.25" id="b-sb" /></div>
+      </div>
+      <button class="btn btn-green" style="width:100%;justify-content:center;" onclick="saveBasisSettings()">Save Basis &amp; Recalculate</button>
+    </div>
+
+    <div id="mtab-quick" style="display:none;">
+      <p class="sub" style="margin-top:0;">Enter fixed merchant bids to temporarily override auto-linked basis pricing.</p>
+      <div class="form-grid">
+        <div><label class="fl">Feed Wheat Ex-Farm (£/t)</label><input type="number" step="0.5" id="q-fw" /></div>
+        <div><label class="fl">G1 Milling Wheat (£/t)</label><input type="number" step="0.5" id="q-mw" /></div>
+        <div><label class="fl">Feed Barley (£/t)</label><input type="number" step="0.5" id="q-fb" /></div>
+        <div><label class="fl">Malting Barley (£/t)</label><input type="number" step="0.5" id="q-mb" /></div>
+        <div><label class="fl">Oilseed Rape (£/t)</label><input type="number" step="0.5" id="q-osr" /></div>
+        <div><label class="fl">Sugar Beet (£/t)</label><input type="number" step="0.5" id="q-sb" /></div>
+      </div>
+      <button class="btn btn-green" style="width:100%;justify-content:center;" onclick="saveQuickQuotes()">Save Manual Merchant Quotes</button>
+    </div>
+
+    <div id="mtab-backup" style="display:none;">
+      <p class="sub" style="margin-top:0;">Your grain store lots and basis settings stay privately on your phone (never uploaded to GitHub).</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+        <button class="btn btn-green" onclick="exportBackup()">⬇ Download JSON Backup</button>
+        <label class="btn btn-outline" style="cursor:pointer;">⬆ Import JSON Backup <input type="file" accept=".json" style="display:none;" onchange="importBackup(event)" /></label>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="resetDefaults()">↺ Reset Local Settings</button>
+    </div>
+
+    <div id="mtab-settings" style="display:none;">
+      <p class="sub" style="margin-top:0;">Location powers live Open-Meteo store cooling checks. Feed URL defaults to your repo's <code>./data/prices.json</code>.</p>
+      <div class="form-grid">
+        <div><label class="fl">Farm / Location Name</label><input type="text" id="set-loc" /></div>
+        <div>
+          <label class="fl">UK Region</label>
+          <select id="set-reg">
+            <option>East Midlands</option><option>Eastern</option><option>Yorkshire &amp; Humber</option>
+            <option>South East</option><option>South West</option><option>West Midlands</option>
+            <option>North East &amp; North West</option><option>Scotland</option>
+          </select>
+        </div>
+        <div><label class="fl">Latitude</label><input type="number" step="0.01" id="set-lat" /></div>
+        <div><label class="fl">Longitude</label><input type="number" step="0.01" id="set-lon" /></div>
+      </div>
+      <div style="margin-bottom:10px;">
+        <label class="fl">Automated Prices JSON URL (default: ./data/prices.json)</label>
+        <input type="text" id="set-feed-url" placeholder="./data/prices.json" />
+      </div>
+      <button class="btn btn-green" style="width:100%;justify-content:center;" onclick="saveFarmSettings()">Save &amp; Sync Now</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DEFAULT_STATE = {
+  farm: { name: "Lincolnshire (Leadenham)", region: "East Midlands", lat: 53.05, lon: -0.58 },
+  feedUrl: "./data/prices.json",
+  autoLinkBasis: true,
+  basis: { fw: -6.0, mwPrem: 34.0, fbDiff: -24.0, mbPrem: 28.0, osr: -12.0, sugarBeet: 34.80 },
+  priceSourceLabel: "Barchart/AHDB 17 Dec 2026",
+  futuresAutoSynced: false,
+  curveSources: { iceWheat: "Seeded", matifWheat: "Seeded", matifOsr: "Seeded", iceSugar: "Seeded" },
+  macro: { brentUsd: 84.77, cbotWheatCents: 599.25 },
+  fx: { gbpEur: 1.1965, gbpUsd: 1.2867, date: "2026-12-17", live: false, history: [] },
+  spot: {
+    feedWheat:     { name: "Feed Wheat",     price: 196.25, chg: +0.25, unit: "£/t", spec: "Ex-farm spot" },
+    millingWheat:  { name: "G1 Milling Wht", price: 230.25, chg: +0.25, unit: "£/t", spec: "13% pro / 250 Hag" },
+    maltingBarley: { name: "Malting Barley", price: 200.25, chg: +0.25, unit: "£/t", spec: "Spring <1.75% N" },
+    osr:           { name: "Oilseed Rape",   price: 417.80, chg: +5.01, unit: "£/t", spec: "Ex-farm 40% oil" },
+    sugarBeet:     { name: "Sugar Beet",     price: 34.80,  chg: 0.00,  unit: "£/t", spec: "27/28 est. + bonus" }
+  },
+  feedBarleySpot: 172.25,
+  dailyHistory: [
+    { d: "Jul", fw: 188, mw: 234, osr: 446, mb: 204 },
+    { d: "Aug", fw: 195, mw: 238, osr: 461, mb: 206 },
+    { d: "Sep", fw: 201, mw: 240, osr: 452, mb: 202 },
+    { d: "Oct", fw: 194, mw: 232, osr: 439, mb: 198 },
+    { d: "Nov", fw: 199, mw: 233, osr: 431, mb: 199 },
+    { d: "17 Dec", fw: 196.3, mw: 230.3, osr: 417.8, mb: 200.3 }
+  ],
+  regionalOffsets: {
+    "East Midlands":            { fw:  0.0, mw:  0.0, fb:  0.0, osr:  0.0 },
+    "Eastern":                  { fw: +2.0, mw: +1.5, fb: +1.5, osr: +3.0 },
+    "Yorkshire & Humber":       { fw: -1.5, mw: +2.0, fb: -1.0, osr: -2.0 },
+    "South East":               { fw: +1.0, mw: +1.0, fb: +0.5, osr: +4.0 },
+    "South West":               { fw: +3.5, mw: -1.0, fb: +2.0, osr: -4.0 },
+    "West Midlands":            { fw: +1.5, mw: +2.5, fb: +1.0, osr: -1.0 },
+    "North East & North West":  { fw: +2.5, mw: +3.5, fb: -2.0, osr: +2.0 },
+    "Scotland":                 { fw: -3.0, mw: -4.0, fb: -3.5, osr: -6.0 }
+  },
+  futures: {
+    iceWheat: {
+      label: "UK (ICE) Feed Wheat", currency: "GBP", barchartRoot: "LW",
+      contracts: [
+        { m: "Jan-27", p: 202.25, chg: +0.25 },
+        { m: "Mar-27", p: 205.00, chg: +0.25 },
+        { m: "May-27", p: 207.75, chg: +0.25 },
+        { m: "Jul-27", p: 210.25, chg: +0.25 },
+        { m: "Nov-27", p: 212.50, chg: 0.00 },
+        { m: "May-28", p: 199.25, chg: 0.00 }
+      ]
+    },
+    matifWheat: {
+      label: "Paris (Euronext) Milling Wheat", currency: "EUR", barchartRoot: "ML",
+      contracts: [
+        { m: "Mar-27", p: 231.75, chg: -2.50 },
+        { m: "May-27", p: 234.00, chg: -2.50 },
+        { m: "Sep-27", p: 227.50, chg: -1.50 },
+        { m: "Dec-27", p: 232.00, chg: -1.50 },
+        { m: "May-28", p: 220.25, chg: -0.75 }
+      ]
+    },
+    matifOsr: {
+      label: "Paris (Euronext) Rapeseed", currency: "EUR", barchartRoot: "XR",
+      contracts: [
+        { m: "Feb-27", p: 514.25, chg: +6.00 },
+        { m: "May-27", p: 518.50, chg: +5.50 },
+        { m: "Aug-27", p: 505.00, chg: +3.50 },
+        { m: "Nov-27", p: 503.25, chg: +3.00 },
+        { m: "May-28", p: 499.50, chg: +2.25 }
+      ]
+    },
+    iceSugar: {
+      label: "ICE White Sugar #5", currency: "USD", barchartRoot: "SW",
+      contracts: [
+        { m: "Mar-27", p: 509.00, chg: +4.10 },
+        { m: "May-27", p: 503.80, chg: +3.40 },
+        { m: "Aug-27", p: 498.50, chg: +2.60 },
+        { m: "Oct-27", p: 495.20, chg: +2.10 },
+        { m: "Dec-27", p: 499.00, chg: +1.90 }
+      ]
+    }
+  },
+  store: [
+    { id: 1, crop: "feedWheat",     name: "Bay 1 — Dawsum Feed",     tonnes: 420, target: 205 },
+    { id: 2, crop: "millingWheat",  name: "Bay 2 — Crusoe G1 (13.3%)", tonnes: 260, target: 230 },
+    { id: 3, crop: "maltingBarley", name: "Bay 3 — Laureate Spring", tonnes: 180, target: 205 },
+    { id: 4, crop: "osr",           name: "Silo 1 — OSR (43.8% oil)", tonnes: 145, target: 430 }
+  ]
+};
+
+const FALLBACK_NEWS = [
+  {
+    title: "ICE London Feed Wheat May '27 edges up to £207.75/t (+0.25) while Paris Milling eases",
+    source: "Barchart / AHDB (Cached)", date: "17 Dec 2026", url: "https://www.barchart.com/futures/quotes/LW*0/futures-prices",
+    commodity: "wheat", sentiment: "neutral",
+    takeaway: "UK feed wheat is holding firmer than Paris milling wheat today. Check deferred carry to Jul/Nov-27 against your storage costs."
+  },
+  {
+    title: "Paris rapeseed rebounds €6.00/t on Feb '27 to €514.25/t; ICE White Sugar #5 gains $4.10/t",
+    source: "Barchart (Cached)", date: "17 Dec 2026", url: "https://www.barchart.com/futures/quotes/XR*0/futures-prices",
+    commodity: "osr", sentiment: "bullish",
+    takeaway: "Firm Euronext OSR lifts UK ex-farm parity. Use the Premiums tab to factor in your 40%+ oil bonus before locking in tonnage."
+  },
+  {
+    title: "UK cereal output confirmed at lowest level in decades — domestic basis stays supported",
+    source: "Agriland UK (Cached)", date: "14 Dec 2026", url: "https://www.agriland.co.uk/",
+    commodity: "wheat", sentiment: "bullish",
+    takeaway: "Tight UK home-grown supply helps insulate local ex-farm basis when global futures dip."
+  }
+];
+
+let state = loadState();
+let activeChartCrop = "feedWheat";
+let activeFuturesMarket = "iceWheat";
+let activeNewsFilter = "all";
+let liveNews = [...FALLBACK_NEWS];
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem("fielddesk_uk_v31");
+    if (!raw) return structuredClone(DEFAULT_STATE);
+    const p = JSON.parse(raw);
+    return {
+      ...structuredClone(DEFAULT_STATE),
+      ...p,
+      farm: { ...DEFAULT_STATE.farm, ...(p.farm || {}) },
+      basis: { ...DEFAULT_STATE.basis, ...(p.basis || {}) },
+      curveSources: { ...DEFAULT_STATE.curveSources, ...(p.curveSources || {}) }
+    };
+  } catch { return structuredClone(DEFAULT_STATE); }
+}
+function saveState() { try { localStorage.setItem("fielddesk_uk_v31", JSON.stringify(state)); } catch {} }
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg; el.classList.add("show");
+  clearTimeout(window._t);
+  window._t = setTimeout(() => el.classList.remove("show"), 2800);
+}
+
+function switchView(name) {
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.getElementById("view-" + name).classList.add("active");
+  document.querySelectorAll(".dtab, .bnav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === name));
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function deriveSpotFromFutures() {
+  if (!state.autoLinkBasis) return;
+  const ice = state.futures.iceWheat?.contracts?.[0];
+  const osr = state.futures.matifOsr?.contracts?.[0];
+  if (ice) {
+    const fw = Number((ice.p + state.basis.fw).toFixed(2));
+    const mw = Number((fw + state.basis.mwPrem).toFixed(2));
+    const fb = Number((fw + state.basis.fbDiff).toFixed(2));
+    const mb = Number((fb + state.basis.mbPrem).toFixed(2));
+    state.spot.feedWheat.price = fw; state.spot.feedWheat.chg = ice.chg;
+    state.spot.millingWheat.price = mw; state.spot.millingWheat.chg = ice.chg;
+    state.feedBarleySpot = fb;
+    state.spot.maltingBarley.price = mb; state.spot.maltingBarley.chg = ice.chg;
+  }
+  if (osr) {
+    const osrGbp = osr.p / state.fx.gbpEur;
+    state.spot.osr.price = Number((osrGbp + state.basis.osr).toFixed(2));
+    state.spot.osr.chg = Number((osr.chg / state.fx.gbpEur).toFixed(2));
+  }
+  state.spot.sugarBeet.price = Number(state.basis.sugarBeet);
+}
+
+async function fetchAutoFuturesJSON() {
+  const url = (state.feedUrl || "./data/prices.json").trim();
+  const sep = url.includes("?") ? "&" : "?";
+  try {
+    const res = await fetch(`${url}${sep}t=${Date.now()}`, { cache: "no-store" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    if (data.futures) {
+      for (const k of ["iceWheat", "matifWheat", "matifOsr", "iceSugar"]) {
+        if (data.futures[k]?.contracts?.length) state.futures[k] = data.futures[k];
+      }
+    }
+    if (data.curveSources) state.curveSources = { ...state.curveSources, ...data.curveSources };
+    if (data.macro) state.macro = { ...state.macro, ...data.macro };
+    if (data.fx && !state.fx.live && data.fx.gbpEur) {
+      state.fx.gbpEur = data.fx.gbpEur;
+      state.fx.gbpUsd = data.fx.gbpUsd || state.fx.gbpUsd;
+      state.fx.date = data.fx.date || state.fx.date;
+    }
+    if (Array.isArray(data.dailyHistory) && data.dailyHistory.length >= 2) state.dailyHistory = data.dailyHistory;
+    state.priceSourceLabel = data.sourceLabel || ("Synced " + (data.updatedAt || "").slice(0, 16));
+    state.futuresAutoSynced = Boolean(data.autoSynced);
+    deriveSpotFromFutures();
+    saveState();
+
+    const pill = document.getElementById("pill-futures");
+    const stBadge = document.getElementById("st-fut");
+    if (data.autoSynced) {
+      pill.innerHTML = `<span class="dot dot-live"></span> Futures: <strong>${state.priceSourceLabel}</strong>`;
+      stBadge.className = "badge b-live"; stBadge.textContent = "AUTO LIVE";
+    } else {
+      pill.innerHTML = `<span class="dot dot-manual"></span> Futures: ${state.priceSourceLabel}`;
+      stBadge.className = "badge b-manual"; stBadge.textContent = "Ready (Run Action)";
+    }
+    document.getElementById("st-fut-sub").textContent = state.priceSourceLabel;
+    updateMacroPill();
+    return true;
+  } catch {
+    document.getElementById("pill-futures").innerHTML = `<span class="dot dot-warn"></span> Futures: cached (${state.priceSourceLabel})`;
+    document.getElementById("st-fut").textContent = "Cached";
+    return false;
+  }
+}
+
+function updateMacroPill() {
+  const parts = [];
+  if (state.macro?.brentUsd) parts.push(`Brent: $${Number(state.macro.brentUsd).toFixed(2)}`);
+  if (state.macro?.cbotWheatCents) parts.push(`CBOT Wht: ${Number(state.macro.cbotWheatCents).toFixed(0)}¢`);
+  document.getElementById("pill-macro").innerHTML = `<span class="dot dot-live"></span> ${parts.join(" • ") || "Macro synced"}`;
+}
+
+async function fetchLiveFX() {
+  const pillFx = document.getElementById("pill-fx"), pillUsd = document.getElementById("pill-usd");
+  try {
+    let eurRate = null, usdRate = null, obsDate = "";
+    const res = await fetch("https://api.frankfurter.dev/v2/rates?base=GBP&quotes=EUR,USD");
+    if (res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data)) data.forEach(r => { if (r.quote === "EUR") { eurRate = r.rate; obsDate = r.date; } if (r.quote === "USD") usdRate = r.rate; });
+    }
+    if (!eurRate) {
+      const res1 = await fetch("https://api.frankfurter.dev/v1/latest?base=GBP&symbols=EUR,USD");
+      if (res1.ok) { const d1 = await res1.json(); eurRate = d1.rates?.EUR; usdRate = d1.rates?.USD; obsDate = d1.date || ""; }
+    }
+    if (eurRate && usdRate) {
+      state.fx.gbpEur = Number(eurRate); state.fx.gbpUsd = Number(usdRate); state.fx.date = obsDate; state.fx.live = true;
+      const dTo = new Date(), dFrom = new Date(Date.now() - 30 * 86400000), iso = d => d.toISOString().slice(0, 10);
+      try {
+        const hRes = await fetch(`https://api.frankfurter.dev/v2/rates?base=GBP&quotes=EUR&from=${iso(dFrom)}&to=${iso(dTo)}`);
+        if (hRes.ok) { const hData = await hRes.json(); if (Array.isArray(hData) && hData.length > 2) state.fx.history = hData.map(x => ({ d: x.date.slice(5), v: Number(x.rate) })); }
+      } catch {}
+      deriveSpotFromFutures(); saveState();
+      pillFx.innerHTML = `<span class="dot dot-live"></span> GBP/EUR: <strong>${state.fx.gbpEur.toFixed(4)}</strong>`;
+      pillUsd.innerHTML = `<span class="dot dot-live"></span> GBP/USD: <strong>${state.fx.gbpUsd.toFixed(4)}</strong>`;
+      document.getElementById("st-fx").textContent = "LIVE • " + obsDate;
+      return true;
+    }
+  } catch {}
+  pillFx.innerHTML = `<span class="dot dot-warn"></span> GBP/EUR: ${state.fx.gbpEur.toFixed(4)} (cached)`;
+  pillUsd.innerHTML = `<span class="dot dot-warn"></span> GBP/USD: ${state.fx.gbpUsd.toFixed(4)}`;
+  document.getElementById("st-fx").textContent = "Cached";
+  return false;
+}
+
+async function fetchLiveWeather() {
+  const { lat, lon, name } = state.farm;
+  document.getElementById("wx-loc").textContent = `${name} — Grain Store Cooling Check`;
+  try {
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m&hourly=temperature_2m,relative_humidity_2m&forecast_days=2&timezone=Europe%2FLondon`;
+    const res = await fetch(url); if (!res.ok) throw new Error("wx");
+    const d = await res.json();
+    const t = d.current.temperature_2m, rh = d.current.relative_humidity_2m, wind = d.current.wind_speed_10m, rain = d.current.precipitation;
+    let bestH = null;
+    if (d.hourly?.temperature_2m) {
+      for (let i = 0; i < 24; i++) {
+        const ht = d.hourly.temperature_2m[i], hrh = d.hourly.relative_humidity_2m[i];
+        if (hrh <= 82 && (bestH === null || ht < bestH.t)) bestH = { t: ht, rh: hrh, time: d.hourly.time[i].slice(11, 16) };
+      }
+    }
+    document.getElementById("wx-temp").textContent = `${Math.round(t)}°C`;
+    const fanOk = rh <= 82 && rain === 0 && t <= 12;
+    const badge = document.getElementById("wx-fan-badge");
+    badge.className = "badge " + (fanOk ? "b-live" : "b-warn");
+    badge.textContent = fanOk ? "✓ Fans OK to Cool" : (rh > 82 ? "⚠ High RH — Hold Fans" : "Monitor Temps");
+    let desc = `Humidity ${rh}% • Wind ${Math.round(wind)} km/h`;
+    if (bestH) desc += ` • Best cooling slot: ${bestH.time} (${Math.round(bestH.t)}°C / ${bestH.rh}% RH)`;
+    document.getElementById("wx-desc").textContent = desc;
+    document.getElementById("pill-wx").innerHTML = `<span class="dot dot-live"></span> ${Math.round(t)}°C / ${rh}% RH`;
+    document.getElementById("st-wx").textContent = "LIVE";
+    return true;
+  } catch {
+    document.getElementById("wx-desc").textContent = "Offline — reconnect to refresh store weather.";
+    document.getElementById("pill-wx").innerHTML = `<span class="dot dot-warn"></span> Weather offline`;
+    document.getElementById("st-wx").textContent = "Offline";
+    return false;
+  }
+}
+
+function classifyNewsItem(title, desc, source, dateStr, link) {
+  const text = (title + " " + desc).toLowerCase();
+  let commodity = "policy";
+  if (/wheat|milling|cereal|grain|harvest|maize|corn|wasde|black sea/.test(text)) commodity = "wheat";
+  else if (/rapeseed|oilseed|osr|canola|soya|crude|biodiesel/.test(text)) commodity = "osr";
+  else if (/barley|malting|sugar|beet|oats/.test(text)) commodity = "barley";
+  const bull = (text.match(/rally|rises|gains|surges|tight|lowest|shortfall|drought|frost|disruption|supports|up £|higher|export demand|cuts forecast/g) || []).length;
+  const bear = (text.match(/falls|drops|slips|pressure|surplus|bumper|weaker|down £|declines|lowest close|larger supply|slump/g) || []).length;
+  let sentiment = bull > bear ? "bullish" : (bear > bull ? "bearish" : "neutral");
+  let takeaway = "Watch merchant basis and futures closes before committing extra tonnage.";
+  if (commodity === "wheat" && sentiment === "bullish") takeaway = "Supportive tone for UK cereals — review Grain Store target prices before booking spot loads.";
+  else if (commodity === "wheat" && sentiment === "bearish") takeaway = "Pressure on global grain benchmarks — check if deferred carry or firm UK basis offsets flat-price dips.";
+  else if (commodity === "osr" && sentiment === "bullish") takeaway = "Oilseed complex strengthening — include your 40%+ oil bonus when comparing merchant bids.";
+  else if (commodity === "osr" && sentiment === "bearish") takeaway = "Softer oilseed/energy tone — avoid selling into weak flat-price days if crush basis holds.";
+  else if (commodity === "barley") takeaway = "Check malting vs feed barley spread and nitrogen/screenings spec before booking haulage.";
+  else if (commodity === "policy") takeaway = "Policy/input headline — factor into 2027 cashflow, SFI grants, and fertiliser timing.";
+  const cleanDate = dateStr ? new Date(dateStr).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "Recent";
+  return { title, source, date: cleanDate, url: link || "#", commodity, sentiment, takeaway };
+}
+
+async function fetchLiveNews(showToast = false) {
+  const feeds = [
+    { name: "Agriland UK", url: "https://www.agriland.co.uk/feed/" },
+    { name: "UK Grain News", url: "https://news.google.com/rss/search?q=UK+wheat+OR+rapeseed+OR+barley+prices+AHDB&hl=en-GB&gl=GB&ceid=GB:en" },
+    { name: "Farmers Guide", url: "https://www.farmersguide.co.uk/feed/" },
+    { name: "Defra Farming", url: "https://defrafarming.blog.gov.uk/feed/" }
+  ];
+  const collected = [];
+  await Promise.all(feeds.map(async f => {
+    try {
+      const res = await fetch("https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(f.url));
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data.status === "ok" && Array.isArray(data.items)) {
+        data.items.slice(0, 6).forEach(it => {
+          const t = (it.title || "").replace(/<[^>]+>/g, "").trim();
+          const d = (it.description || "").replace(/<[^>]+>/g, "").slice(0, 260);
+          if (t) collected.push(classifyNewsItem(t, d, f.name, it.pubDate, it.link));
+        });
+      }
+    } catch {}
+  }));
+  if (collected.length) {
+    const prio = { wheat: 0, osr: 1, barley: 2, policy: 3 };
+    collected.sort((a, b) => prio[a.commodity] - prio[b.commodity]);
+    liveNews = collected.slice(0, 14);
+    document.getElementById("pill-news").innerHTML = `<span class="dot dot-live"></span> UK News: <strong>${liveNews.length} live</strong>`;
+    document.getElementById("st-news").textContent = "LIVE RSS";
+    if (showToast) toast(`Synced ${liveNews.length} live headlines`);
+  } else {
+    liveNews = [...FALLBACK_NEWS];
+    document.getElementById("pill-news").innerHTML = `<span class="dot dot-warn"></span> UK News: cached`;
+    document.getElementById("st-news").textContent = "Cached";
+  }
+  renderNews();
+}
+
+async function syncAllLive() {
+  const btn = document.getElementById("btn-sync");
+  btn.textContent = "Syncing…";
+  await Promise.all([fetchLiveFX(), fetchAutoFuturesJSON(), fetchLiveWeather(), fetchLiveNews(false)]);
+  renderAll();
+  btn.textContent = "↻ Sync All";
+  toast("Synced Barchart/AHDB Futures, FX, Weather & News!");
+}
+
+function renderKPIs() {
+  const grid = document.getElementById("kpi-grid");
+  const keys = ["feedWheat", "millingWheat", "maltingBarley", "osr", "sugarBeet"];
+  grid.innerHTML = keys.map(k => {
+    const c = state.spot[k], up = c.chg > 0, dn = c.chg < 0;
+    const badgeCls = up ? "b-up" : (dn ? "b-down" : "b-neutral"), sign = up ? "+" : "";
+    return `<div class="kpi ${activeChartCrop === k ? 'selected' : ''}" onclick="setChartCrop('${k === 'sugarBeet' ? 'feedWheat' : k}')">
+      <div class="kpi-label"><span>${c.name}</span><span class="badge ${badgeCls}">${sign}£${c.chg.toFixed(2)}</span></div>
+      <div class="kpi-val">£${c.price.toFixed(2)}<span style="font-size:12px;font-weight:500;color:var(--muted);">/t</span></div>
+      <div class="kpi-sub"><span>${c.spec}</span><span>${state.autoLinkBasis && k !== 'sugarBeet' ? 'Auto' : 'Manual'}</span></div>
+    </div>`;
+  }).join("");
+  document.getElementById("st-basis-sub").textContent = state.autoLinkBasis
+    ? `Auto: ICE ${state.basis.fw >= 0 ? '+' : ''}£${state.basis.fw}/t • OSR ${state.basis.osr >= 0 ? '+' : ''}£${state.basis.osr}/t`
+    : "Manual merchant override active";
+}
+
+function setChartCrop(crop) {
+  activeChartCrop = crop;
+  document.querySelectorAll("#chart-crop-chips .chip").forEach(c => c.classList.toggle("active", c.getAttribute("onclick").includes(`'${crop}'`)));
+  renderKPIs(); renderOverviewChart();
+}
+
+function drawSVGLineChart(containerId, labels, values, unitPrefix, unitSuffix, color = "#1b3d2c") {
+  const W = 560, H = 215, padL = 48, padR = 18, padT = 20, padB = 30;
+  const min = Math.min(...values), max = Math.max(...values), spread = (max - min) || 1;
+  const yMin = min - spread * 0.15, yMax = max + spread * 0.15;
+  const xStep = (W - padL - padR) / Math.max(1, values.length - 1);
+  const getX = i => padL + i * xStep, getY = v => padT + ((yMax - v) / (yMax - yMin)) * (H - padT - padB);
+  const pts = values.map((v, i) => `${getX(i).toFixed(1)},${getY(v).toFixed(1)}`).join(" ");
+  const area = `${padL},${H - padB} ${pts} ${getX(values.length - 1).toFixed(1)},${H - padB}`;
+
+  let gridSvg = "";
+  for (let i = 0; i <= 4; i++) {
+    const val = yMin + (i / 4) * (yMax - yMin), y = getY(val), lbl = unitPrefix === "€" ? val.toFixed(3) : val.toFixed(0);
+    gridSvg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e5eae4" stroke-dasharray="3,3"/>`;
+    gridSvg += `<text x="${padL - 7}" y="${y + 4}" text-anchor="end" font-size="11" fill="#6b7c73">${unitPrefix}${lbl}</text>`;
+  }
+  const labelStep = Math.max(1, Math.ceil(labels.length / 7));
+  let xLabels = "", dots = "";
+  values.forEach((v, i) => {
+    const x = getX(i), y = getY(v);
+    if (i % labelStep === 0 || i === values.length - 1) xLabels += `<text x="${x}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#6b7c73">${labels[i]}</text>`;
+    if (values.length <= 12 || i === values.length - 1) {
+      const valTxt = unitPrefix === "€" ? v.toFixed(4) : v.toFixed(1);
+      dots += `<circle cx="${x}" cy="${y}" r="4.2" fill="#e5b344" stroke="${color}" stroke-width="2"/>`;
+      if (values.length <= 9 || i === values.length - 1) dots += `<text x="${x}" y="${y - 9}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#132a1e">${unitPrefix}${valTxt}${unitSuffix}</text>`;
+    }
+  });
+  document.getElementById(containerId).innerHTML = `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">
+    <defs><linearGradient id="grad-${containerId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${color}" stop-opacity="0.22"/><stop offset="100%" stop-color="${color}" stop-opacity="0.01"/></linearGradient></defs>
+    ${gridSvg}<polygon points="${area}" fill="url(#grad-${containerId})"/>
+    <polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+    ${dots}${xLabels}</svg>`;
+}
+
+function renderOverviewChart() {
+  const titleEl = document.getElementById("chart-title"), badgeEl = document.getElementById("chart-source-badge");
+  if (activeChartCrop === "gbpEur") {
+    titleEl.textContent = "Live GBP/EUR — 30-Day Trend";
+    badgeEl.className = "badge b-live"; badgeEl.textContent = "Frankfurter Live";
+    const hist = state.fx.history.length > 2 ? state.fx.history : [{ d: "Nov 18", v: 1.184 }, { d: "Dec 02", v: 1.189 }, { d: "Today", v: state.fx.gbpEur }];
+    drawSVGLineChart("overview-chart", hist.map(x => x.d), hist.map(x => x.v), "€", "", "#25543c");
+    return;
+  }
+  const map = { feedWheat: ["UK Feed Wheat Trend", "fw"], millingWheat: ["G1 Milling Wheat Trend", "mw"], osr: ["UK Oilseed Rape Trend", "osr"], maltingBarley: ["Malting Barley Trend", "mb"] };
+  const [title, field] = map[activeChartCrop];
+  titleEl.textContent = title;
+  badgeEl.className = "badge " + (state.futuresAutoSynced ? "b-live" : "b-manual");
+  badgeEl.textContent = state.priceSourceLabel;
+  const h = state.dailyHistory.slice(-24);
+  const vals = h.map(x => Number(x[field])); vals[vals.length - 1] = state.spot[activeChartCrop].price;
+  drawSVGLineChart("overview-chart", h.map(x => x.d), vals, "£", "", "#1b3d2c");
+}
+
+function renderRegionalTable() {
+  const fw = state.spot.feedWheat.price, mw = state.spot.millingWheat.price, fb = state.feedBarleySpot, osr = state.spot.osr.price;
+  let html = `<thead><tr><th>UK Region</th><th class="num">Feed Wht</th><th class="num">G1 Milling</th><th class="num">Feed Barley</th><th class="num">OSR</th></tr></thead><tbody>`;
+  Object.entries(state.regionalOffsets).forEach(([reg, o]) => {
+    const hi = reg === state.farm.region ? "highlight" : "";
+    html += `<tr class="${hi}" style="cursor:pointer" onclick="selectRegion('${reg}')"><td>${reg}${hi ? ' ★' : ''}</td><td class="num">£${(fw + o.fw).toFixed(2)}</td><td class="num">£${(mw + o.mw).toFixed(2)}</td><td class="num">£${(fb + o.fb).toFixed(2)}</td><td class="num">£${(osr + o.osr).toFixed(2)}</td></tr>`;
+  });
+  document.getElementById("regional-table").innerHTML = html + "</tbody>";
+}
+function selectRegion(reg) { state.farm.region = reg; saveState(); renderRegionalTable(); toast("Highlighted: " + reg); }
+
+function setFuturesMarket(key) {
+  activeFuturesMarket = key;
+  document.querySelectorAll("#futures-market-chips .chip").forEach(c => c.classList.toggle("active", c.getAttribute("onclick").includes(`'${key}'`)));
+  renderFutures();
+}
+function toGBP(price, currency) { return currency === "GBP" ? price : (currency === "EUR" ? price / state.fx.gbpEur : price / state.fx.gbpUsd); }
+
+function renderFutures() {
+  const m = state.futures[activeFuturesMarket];
+  const sym = m.currency === "GBP" ? "£" : (m.currency === "EUR" ? "€" : "$");
+  const gbpVals = m.contracts.map(c => Number(toGBP(c.p, m.currency).toFixed(2)));
+  drawSVGLineChart("futures-chart", m.contracts.map(c => c.m), gbpVals, "£", "", "#1b3d2c");
+
+  const src = state.curveSources?.[activeFuturesMarket] || "Auto";
+  const badge = document.getElementById("fut-updated-badge");
+  badge.className = "badge " + (state.futuresAutoSynced ? "b-live" : "b-manual");
+  badge.textContent = `${src} • ${state.priceSourceLabel}`;
+
+  const firstGbp = gbpVals[0];
+  let html = `<thead><tr><th>Contract</th><th class="num">Exchange (${sym}/t)</th><th class="num">Live £/t Eq.</th><th class="num">Carry vs Near</th><th class="num">Change</th></tr></thead><tbody>`;
+  m.contracts.forEach((c, idx) => {
+    const gbp = gbpVals[idx], carry = gbp - firstGbp;
+    const cls = c.chg > 0 ? "b-up" : (c.chg < 0 ? "b-down" : "b-neutral");
+    html += `<tr><td><strong>${c.m}</strong></td><td class="num">${sym}${c.p.toFixed(2)}</td><td class="num"><strong>£${gbp.toFixed(2)}</strong></td><td class="num">${idx === 0 ? "Spot/Near" : (carry >= 0 ? "+" : "") + "£" + carry.toFixed(2)}</td><td class="num"><span class="badge ${cls}">${c.chg >= 0 ? "+" : ""}${sym}${c.chg.toFixed(2)}</span></td></tr>`;
+  });
+  document.getElementById("futures-table").innerHTML = html + "</tbody>";
+
+  if (activeFuturesMarket === "iceWheat" && m.contracts.length >= 4) {
+    document.getElementById("c-near").value = m.contracts[0].p.toFixed(2);
+    document.getElementById("c-far").value = m.contracts[3].p.toFixed(2);
+    calcCarry();
+  }
+}
+
+function calcCarry() {
+  const near = parseFloat(document.getElementById("c-near").value) || 0, far = parseFloat(document.getElementById("c-far").value) || 0;
+  const months = Math.max(1, parseFloat(document.getElementById("c-months").value) || 1);
+  const storeMo = parseFloat(document.getElementById("c-store").value) || 0, rate = parseFloat(document.getElementById("c-rate").value) || 0;
+  const basisChg = parseFloat(document.getElementById("c-basis").value) || 0;
+  const grossCarry = far - near, storeCost = storeMo * months, financeCost = near * (rate / 100) * (months / 12);
+  const netGain = grossCarry + basisChg - storeCost - financeCost;
+  const box = document.getElementById("carry-output");
+  box.className = "alert " + (netGain >= 0 ? "alert-green" : "alert-warn");
+  box.innerHTML = `<div><strong>${netGain >= 0 ? "✓ Holding Pays:" : "⚠ Selling Near Wins:"} ${netGain >= 0 ? "+" : ""}£${netGain.toFixed(2)}/t net over ${months} months</strong><br>Gross carry: £${grossCarry.toFixed(2)}/t • Basis: ${basisChg >= 0 ? "+" : ""}£${basisChg.toFixed(2)}/t • Store: −£${storeCost.toFixed(2)}/t • Finance: −£${financeCost.toFixed(2)}/t</div>`;
+}
+
+function calcPremiums() {
+  const mwBase = parseFloat(document.getElementById("mw-base").value) || 0, mwPrem = parseFloat(document.getElementById("mw-prem").value) || 0;
+  const prot = parseFloat(document.getElementById("mw-prot").value) || 0, hag = parseFloat(document.getElementById("mw-hag").value) || 0;
+  const spw = parseFloat(document.getElementById("mw-spw").value) || 0, moist = parseFloat(document.getElementById("mw-moist").value) || 15;
+  let claim = mwPrem, notes = [];
+  if (prot < 13.0) { const d = (13.0 - prot) * 14; claim -= d; notes.push(`Protein −£${d.toFixed(2)}`); }
+  if (hag < 250) { const d = (250 - hag) * 0.25; claim -= d; notes.push(`Hagberg −£${d.toFixed(2)}`); }
+  if (spw < 76) { const d = (76 - spw) * 3.5; claim -= d; notes.push(`Spec wt −£${d.toFixed(2)}`); }
+  if (moist > 15.0) { const d = (moist - 15.0) * 4.5; claim -= d; notes.push(`Drying −£${d.toFixed(2)}`); }
+  document.getElementById("mw-result").innerHTML = `<div><strong>Net Group 1: £${(mwBase + Math.max(0, claim)).toFixed(2)}/t</strong> (+£${Math.max(0, claim).toFixed(2)}/t)<br><span class="sub">${notes.length ? notes.join(" • ") : "Full Group 1 spec — zero deductions."}</span></div>`;
+
+  const oBase = parseFloat(document.getElementById("osr-base").value) || 0, oil = parseFloat(document.getElementById("osr-oil").value) || 40;
+  const oMoist = parseFloat(document.getElementById("osr-moist").value) || 9, admix = parseFloat(document.getElementById("osr-admix").value) || 2;
+  const oilAdjPct = (oil - 40) * 1.5, oilVal = oBase * (oilAdjPct / 100), moistDed = oMoist > 9 ? (oMoist - 9) * oBase * 0.015 : 0, admixAdj = (2 - admix) * oBase * 0.01;
+  document.getElementById("osr-result").innerHTML = `<div><strong>Net OSR Ex-Farm: £${(oBase + oilVal - moistDed + admixAdj).toFixed(2)}/t</strong><br><span class="sub">Oil bonus (${oilAdjPct >= 0 ? "+" : ""}${oilAdjPct.toFixed(1)}%): ${oilVal >= 0 ? "+" : ""}£${oilVal.toFixed(2)}/t • Admix: ${admixAdj >= 0 ? "+" : ""}£${admixAdj.toFixed(2)}/t</span></div>`;
+
+  const mbBase = parseFloat(document.getElementById("mb-base").value) || 0, mbPrem = parseFloat(document.getElementById("mb-prem").value) || 0;
+  const nitro = parseFloat(document.getElementById("mb-nitro").value) || 1.65, scr = parseFloat(document.getElementById("mb-scr").value) || 4;
+  let mbNet = mbPrem, mbNote = "Clean brewing/distilling spec.";
+  if (nitro > 1.85) { mbNet = 0; mbNote = "Nitrogen >1.85% — rejected to feed."; }
+  else if (nitro > 1.75) { mbNet -= 8; mbNote = "High N (1.76–1.85%) — ~£8/t claim."; }
+  if (scr > 6 && mbNet > 0) { const s = (scr - 6) * 2.5; mbNet = Math.max(0, mbNet - s); mbNote += ` Screenings −£${s.toFixed(2)}/t.`; }
+  document.getElementById("mb-result").innerHTML = `<div><strong>Net Malting Barley: £${(mbBase + mbNet).toFixed(2)}/t</strong> (+£${mbNet.toFixed(2)}/t)<br><span class="sub">${mbNote}</span></div>`;
+
+  const sbBase = parseFloat(document.getElementById("sb-base").value) || 33, sbSug = parseFloat(document.getElementById("sb-sug").value) || 16;
+  const sbBon = parseFloat(document.getElementById("sb-bonus").value) || 0, sbLate = parseFloat(document.getElementById("sb-late").value) || 0;
+  const adjF = 1 + (sbSug - 16) * 0.09;
+  document.getElementById("sb-result").innerHTML = `<div><strong>Estimated Return: £${((sbBase + sbBon) * adjF + sbLate).toFixed(2)} / clean tonne</strong><br><span class="sub">Sugar factor (${sbSug.toFixed(1)}%): ${adjF.toFixed(3)}x • Late delivery: +£${sbLate.toFixed(2)}/t</span></div>`;
+}
+
+function setNewsFilter(f) {
+  activeNewsFilter = f;
+  document.querySelectorAll("#news-filter-chips .chip").forEach(c => c.classList.toggle("active", c.getAttribute("onclick").includes(`'${f}'`)));
+  renderNews();
+}
+function renderNews() {
+  const list = document.getElementById("news-list");
+  const filtered = activeNewsFilter === "all" ? liveNews : liveNews.filter(n => n.commodity === activeNewsFilter);
+  if (!filtered.length) { list.innerHTML = `<p class="sub">No stories matched this filter. Tap All or refresh feeds.</p>`; return; }
+  list.innerHTML = filtered.map(n => {
+    const sCls = n.sentiment === "bullish" ? "b-up" : (n.sentiment === "bearish" ? "b-down" : "b-warn");
+    const sLbl = n.sentiment === "bullish" ? "▲ Bullish" : (n.sentiment === "bearish" ? "▼ Bearish" : "• Watch");
+    return `<div class="news-card"><div class="news-meta"><span class="badge ${sCls}">${sLbl}</span><span class="badge b-neutral">${n.commodity.toUpperCase()}</span><span>${n.source} • ${n.date}</span></div><div class="news-title"><a href="${n.url}" target="_blank" rel="noopener">${n.title} ↗</a></div><div class="takeaway"><strong>Farm Takeaway:</strong> ${n.takeaway}</div></div>`;
+  }).join("");
+}
+
+function applyShock(w, o, fx, label) {
+  document.getElementById("sh-w").value = w; document.getElementById("sh-o").value = o; document.getElementById("sh-fx").value = Math.round(fx * 100);
+  renderShock(label);
+}
+function renderShock(presetLabel = "") {
+  const w = parseFloat(document.getElementById("sh-w").value) || 0, o = parseFloat(document.getElementById("sh-o").value) || 0, fxPct = parseFloat(document.getElementById("sh-fx").value) || 0;
+  document.getElementById("sh-w-lbl").textContent = (w >= 0 ? "+" : "") + "£" + w;
+  document.getElementById("sh-o-lbl").textContent = (o >= 0 ? "+" : "") + "£" + o;
+  document.getElementById("sh-fx-lbl").textContent = (fxPct >= 0 ? "+" : "") + fxPct + "%";
+  let deltaVal = 0;
+  state.store.forEach(lot => {
+    const cur = getCropPrice(lot.crop);
+    deltaVal += lot.tonnes * ((lot.crop === "osr" ? o : w) + cur * (-fxPct / 100) * 0.75);
+  });
+  const baseVal = calcStoreTotal(), newVal = baseVal + deltaVal;
+  const box = document.getElementById("shock-output");
+  box.className = "alert " + (deltaVal >= 0 ? "alert-green" : "alert-warn");
+  box.innerHTML = `<div><strong>${presetLabel ? presetLabel + " → " : ""}Portfolio Impact: ${deltaVal >= 0 ? "+" : ""}£${Math.round(deltaVal).toLocaleString("en-GB")}</strong><br>Projected Unsold Store: <strong>£${Math.round(newVal).toLocaleString("en-GB")}</strong> (Baseline: £${Math.round(baseVal).toLocaleString("en-GB")})</div>`;
+}
+
+function getCropPrice(k) { return k === "feedBarley" ? state.feedBarleySpot : (state.spot[k]?.price || 195); }
+function getCropLabel(k) { return { feedWheat: "Feed Wheat", millingWheat: "G1 Milling Wht", feedBarley: "Feed Barley", maltingBarley: "Malting Barley", osr: "Oilseed Rape" }[k] || k; }
+function calcStoreTotal() { return state.store.reduce((s, l) => s + l.tonnes * getCropPrice(l.crop), 0); }
+
+function renderStore() {
+  const totalVal = calcStoreTotal(), totalT = state.store.reduce((s, l) => s + l.tonnes, 0);
+  document.getElementById("store-total-val").textContent = "£" + Math.round(totalVal).toLocaleString("en-GB");
+  document.getElementById("store-sub-val").textContent = `${totalT.toLocaleString("en-GB")}t across ${state.store.length} lots • ${state.autoLinkBasis ? "auto-tracking live futures + basis" : "manual quotes"}`;
+  const hits = [];
+  let html = `<thead><tr><th>Lot</th><th class="num">Tonnes</th><th class="num">Now</th><th class="num">Target</th><th class="num">Value</th><th></th></tr></thead><tbody>`;
+  state.store.forEach(l => {
+    const cur = getCropPrice(l.crop), val = l.tonnes * cur, hit = cur >= l.target;
+    if (hit) hits.push(`${l.name} hit £${cur.toFixed(2)}/t (target £${l.target})`);
+    html += `<tr class="${hit ? 'highlight' : ''}"><td><strong>${l.name}</strong><br><span class="sub">${getCropLabel(l.crop)}</span></td><td class="num">${l.tonnes}t</td><td class="num">£${cur.toFixed(2)}</td><td class="num">${hit ? '<span class="badge b-up">HIT £' + l.target + '</span>' : '£' + l.target}</td><td class="num"><strong>£${Math.round(val).toLocaleString("en-GB")}</strong></td><td class="num"><button class="btn btn-outline btn-sm" onclick="deleteLot(${l.id})">✕</button></td></tr>`;
+  });
+  document.getElementById("store-table").innerHTML = html + "</tbody>";
+  document.getElementById("target-alert-banner").innerHTML = hits.length ? `<div class="alert alert-green"><div><strong>🎯 Sell Target Triggered:</strong> ${hits.join(" • ")}</div></div>` : "";
+  renderShock();
+}
+
+function addGrainLot() {
+  const crop = document.getElementById("lot-crop").value;
+  const name = document.getElementById("lot-name").value.trim() || (getCropLabel(crop) + " Lot");
+  const tonnes = parseFloat(document.getElementById("lot-tonnes").value) || 0;
+  const target = parseFloat(document.getElementById("lot-target").value) || 0;
+  if (tonnes <= 0) { toast("Enter valid tonnage"); return; }
+  state.store.push({ id: Date.now(), crop, name, tonnes, target });
+  document.getElementById("lot-name").value = "";
+  saveState(); renderStore(); toast("Lot saved privately on your phone!");
+}
+function deleteLot(id) { state.store = state.store.filter(l => l.id !== id); saveState(); renderStore(); toast("Lot removed"); }
+
+function openUpdateModal(tab = "basis") {
+  document.getElementById("b-autolink").checked = state.autoLinkBasis;
+  document.getElementById("b-fw").value = state.basis.fw;
+  document.getElementById("b-mw").value = state.basis.mwPrem;
+  document.getElementById("b-fb").value = state.basis.fbDiff;
+  document.getElementById("b-mb").value = state.basis.mbPrem;
+  document.getElementById("b-osr").value = state.basis.osr;
+  document.getElementById("b-sb").value = state.basis.sugarBeet;
+
+  document.getElementById("q-fw").value = state.spot.feedWheat.price;
+  document.getElementById("q-mw").value = state.spot.millingWheat.price;
+  document.getElementById("q-fb").value = state.feedBarleySpot;
+  document.getElementById("q-mb").value = state.spot.maltingBarley.price;
+  document.getElementById("q-osr").value = state.spot.osr.price;
+  document.getElementById("q-sb").value = state.spot.sugarBeet.price;
+
+  document.getElementById("set-loc").value = state.farm.name;
+  document.getElementById("set-reg").value = state.farm.region;
+  document.getElementById("set-lat").value = state.farm.lat;
+  document.getElementById("set-lon").value = state.farm.lon;
+  document.getElementById("set-feed-url").value = state.feedUrl;
+
+  switchModalTab(tab);
+  document.getElementById("update-modal").classList.add("open");
+}
+function closeUpdateModal() { document.getElementById("update-modal").classList.remove("open"); }
+function switchModalTab(tab) {
+  ["basis", "quick", "backup", "settings"].forEach(t => {
+    document.getElementById("mtab-" + t).style.display = t === tab ? "block" : "none";
+    document.getElementById("mtab-btn-" + t).classList.toggle("active", t === tab);
+  });
+}
+
+function saveBasisSettings() {
+  state.autoLinkBasis = document.getElementById("b-autolink").checked;
+  state.basis.fw = parseFloat(document.getElementById("b-fw").value) || 0;
+  state.basis.mwPrem = parseFloat(document.getElementById("b-mw").value) || 0;
+  state.basis.fbDiff = parseFloat(document.getElementById("b-fb").value) || 0;
+  state.basis.mbPrem = parseFloat(document.getElementById("b-mb").value) || 0;
+  state.basis.osr = parseFloat(document.getElementById("b-osr").value) || 0;
+  state.basis.sugarBeet = parseFloat(document.getElementById("b-sb").value) || 33;
+  deriveSpotFromFutures(); saveState(); renderAll(); closeUpdateModal();
+  toast(state.autoLinkBasis ? "Auto-basis linked to live futures!" : "Basis saved");
+}
+
+function saveQuickQuotes() {
+  state.autoLinkBasis = false;
+  const upd = (k, id) => {
+    const nv = parseFloat(document.getElementById(id).value);
+    if (!isNaN(nv) && nv > 0) { state.spot[k].chg = Number((nv - state.spot[k].price).toFixed(2)); state.spot[k].price = nv; }
+  };
+  upd("feedWheat", "q-fw"); upd("millingWheat", "q-mw"); upd("maltingBarley", "q-mb"); upd("osr", "q-osr"); upd("sugarBeet", "q-sb");
+  const nfb = parseFloat(document.getElementById("q-fb").value);
+  if (!isNaN(nfb) && nfb > 0) state.feedBarleySpot = nfb;
+  saveState(); renderAll(); closeUpdateModal(); toast("Manual merchant quotes saved!");
+}
+
+function saveFarmSettings() {
+  state.farm.name = document.getElementById("set-loc").value.trim() || "UK Farm";
+  state.farm.region = document.getElementById("set-reg").value;
+  state.farm.lat = parseFloat(document.getElementById("set-lat").value) || 53.05;
+  state.farm.lon = parseFloat(document.getElementById("set-lon").value) || -0.58;
+  state.feedUrl = document.getElementById("set-feed-url").value.trim() || "./data/prices.json";
+  saveState(); closeUpdateModal(); syncAllLive();
+}
+
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = `fielddesk-uk-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+  toast("Backup downloaded!");
+}
+function importBackup(evt) {
+  const f = evt.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try { state = { ...structuredClone(DEFAULT_STATE), ...JSON.parse(r.result) }; saveState(); renderAll(); closeUpdateModal(); toast("Backup restored!"); }
+    catch { toast("Invalid backup file"); }
+  };
+  r.readAsText(f);
+}
+function resetDefaults() {
+  if (!confirm("Reset local settings and grain store?")) return;
+  localStorage.removeItem("fielddesk_uk_v31");
+  state = structuredClone(DEFAULT_STATE);
+  renderAll(); closeUpdateModal(); syncAllLive();
+}
+
+function renderAll() {
+  deriveSpotFromFutures();
+  renderKPIs(); renderOverviewChart(); renderRegionalTable(); renderFutures();
+  calcCarry(); renderNews(); renderStore(); updateMacroPill();
+  document.getElementById("mw-base").value = state.spot.feedWheat.price;
+  document.getElementById("osr-base").value = state.spot.osr.price;
+  document.getElementById("mb-base").value = state.feedBarleySpot;
+  calcPremiums();
+}
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+}
+
+renderAll();
+syncAllLive();
+</script>
+</body>
+</html>

@@ -1,0 +1,214 @@
+{
+  "updatedAt": "2026-12-17T18:00:00Z",
+  "sourceLabel": "Barchart/AHDB 17 Dec 2026",
+  "autoSynced": false,
+  "curveSources": {
+    "iceWheat": "Seeded",
+    "matifWheat": "Seeded",
+    "matifOsr": "Seeded",
+    "iceSugar": "Seeded"
+  },
+  "fx": {
+    "gbpEur": 1.1965,
+    "gbpUsd": 1.2867,
+    "date": "2026-12-17"
+  },
+  "macro": {
+    "brentUsd": 84.77,
+    "cbotWheatCents": 599.25
+  },
+  "futures": {
+    "iceWheat": {
+      "label": "UK (ICE) Feed Wheat",
+      "currency": "GBP",
+      "barchartRoot": "LW",
+      "contracts": [
+        {
+          "m": "Jan-27",
+          "p": 202.25,
+          "chg": 0.25
+        },
+        {
+          "m": "Mar-27",
+          "p": 205.0,
+          "chg": 0.25
+        },
+        {
+          "m": "May-27",
+          "p": 207.75,
+          "chg": 0.25
+        },
+        {
+          "m": "Jul-27",
+          "p": 210.25,
+          "chg": 0.25
+        },
+        {
+          "m": "Nov-27",
+          "p": 212.5,
+          "chg": 0.0
+        },
+        {
+          "m": "Jan-28",
+          "p": 194.0,
+          "chg": 0.0
+        },
+        {
+          "m": "Mar-28",
+          "p": 196.5,
+          "chg": 0.0
+        },
+        {
+          "m": "May-28",
+          "p": 199.25,
+          "chg": 0.0
+        }
+      ]
+    },
+    "matifWheat": {
+      "label": "Paris (Euronext) Milling Wheat",
+      "currency": "EUR",
+      "barchartRoot": "ML",
+      "contracts": [
+        {
+          "m": "Mar-27",
+          "p": 231.75,
+          "chg": -2.5
+        },
+        {
+          "m": "May-27",
+          "p": 234.0,
+          "chg": -2.5
+        },
+        {
+          "m": "Sep-27",
+          "p": 227.5,
+          "chg": -1.5
+        },
+        {
+          "m": "Dec-27",
+          "p": 232.0,
+          "chg": -1.5
+        },
+        {
+          "m": "May-28",
+          "p": 220.25,
+          "chg": -0.75
+        },
+        {
+          "m": "Dec-28",
+          "p": 224.75,
+          "chg": -0.75
+        }
+      ]
+    },
+    "matifOsr": {
+      "label": "Paris (Euronext) Rapeseed",
+      "currency": "EUR",
+      "barchartRoot": "XR",
+      "contracts": [
+        {
+          "m": "Feb-27",
+          "p": 514.25,
+          "chg": 6.0
+        },
+        {
+          "m": "May-27",
+          "p": 518.5,
+          "chg": 5.5
+        },
+        {
+          "m": "Aug-27",
+          "p": 505.0,
+          "chg": 3.5
+        },
+        {
+          "m": "Nov-27",
+          "p": 503.25,
+          "chg": 3.0
+        },
+        {
+          "m": "May-28",
+          "p": 499.5,
+          "chg": 2.25
+        }
+      ]
+    },
+    "iceSugar": {
+      "label": "ICE White Sugar #5",
+      "currency": "USD",
+      "barchartRoot": "SW",
+      "contracts": [
+        {
+          "m": "Mar-27",
+          "p": 509.0,
+          "chg": 4.1
+        },
+        {
+          "m": "May-27",
+          "p": 503.8,
+          "chg": 3.4
+        },
+        {
+          "m": "Aug-27",
+          "p": 498.5,
+          "chg": 2.6
+        },
+        {
+          "m": "Oct-27",
+          "p": 495.2,
+          "chg": 2.1
+        },
+        {
+          "m": "Dec-27",
+          "p": 499.0,
+          "chg": 1.9
+        }
+      ]
+    }
+  },
+  "dailyHistory": [
+    {
+      "d": "Jul",
+      "fw": 188.0,
+      "mw": 234.0,
+      "osr": 446.0,
+      "mb": 204.0
+    },
+    {
+      "d": "Aug",
+      "fw": 195.0,
+      "mw": 238.0,
+      "osr": 461.0,
+      "mb": 206.0
+    },
+    {
+      "d": "Sep",
+      "fw": 201.0,
+      "mw": 240.0,
+      "osr": 452.0,
+      "mb": 202.0
+    },
+    {
+      "d": "Oct",
+      "fw": 194.0,
+      "mw": 232.0,
+      "osr": 439.0,
+      "mb": 198.0
+    },
+    {
+      "d": "Nov",
+      "fw": 199.0,
+      "mw": 233.0,
+      "osr": 431.0,
+      "mb": 199.0
+    },
+    {
+      "d": "17 Dec",
+      "fw": 196.3,
+      "mw": 230.3,
+      "osr": 417.8,
+      "mb": 200.3
+    }
+  ]
+}
