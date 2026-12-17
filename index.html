@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="FieldDesk UK" />
 <link rel="manifest" href="./manifest.json" />
 <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
-<title>FieldDesk UK — Barchart + AHDB Auto-Sync App</title>
+<title>FieldDesk UK — Barchart + AHDB Corn Returns App</title>
 <style>
   :root {
     --bg: #f4f5f0;
@@ -46,7 +46,7 @@
     padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
     box-shadow: 0 2px 12px rgba(0,0,0,0.18);
   }
-  .header-row { max-width: 1120px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .header-row { max-width: 1160px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .brand { display: flex; align-items: center; gap: 10px; }
   .brand-mark {
     width: 34px; height: 34px; border-radius: 9px;
@@ -66,7 +66,7 @@
   .btn-sm { padding: 6px 9px; font-size: 12px; }
 
   .live-strip { background: var(--green-800); color: #e6f2ec; font-size: 12px; border-top: 1px solid rgba(255,255,255,0.08); }
-  .live-strip-inner { max-width: 1120px; margin: 0 auto; padding: 7px 14px; display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; align-items: center; }
+  .live-strip-inner { max-width: 1160px; margin: 0 auto; padding: 7px 14px; display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; align-items: center; }
   .live-strip-inner::-webkit-scrollbar { display: none; }
   .pill { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; background: rgba(255,255,255,0.09); padding: 4px 9px; border-radius: 999px; }
   .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
@@ -74,18 +74,20 @@
   .dot-warn { background: #fbbf24; }
   .dot-manual { background: #93c5fd; }
 
-  .desktop-nav { display: none; max-width: 1120px; margin: 14px auto 0; padding: 0 14px; gap: 8px; }
+  .desktop-nav { display: none; max-width: 1160px; margin: 14px auto 0; padding: 0 14px; gap: 8px; }
   @media (min-width: 760px) { .desktop-nav { display: flex; } .bottom-nav { display: none !important; } body { padding-bottom: 32px; } }
   .dtab { background: #fff; border: 1px solid var(--border); color: var(--muted); padding: 9px 15px; border-radius: 10px; font-weight: 600; font-size: 13.5px; cursor: pointer; }
   .dtab.active { background: var(--green-800); color: #fff; border-color: var(--green-800); }
 
-  main { max-width: 1120px; margin: 14px auto; padding: 0 14px; }
+  main { max-width: 1160px; margin: 14px auto; padding: 0 14px; }
   .view { display: none; }
   .view.active { display: block; animation: fadeIn .18s ease; }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
 
+  /* 6-card responsive KPI grid: 2x3 on phones, 3x2 on tablets, 6x1 on desktop */
   .grid-kpi { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
-  @media (min-width: 720px) { .grid-kpi { grid-template-columns: repeat(5, 1fr); } }
+  @media (min-width: 640px) { .grid-kpi { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 1020px) { .grid-kpi { grid-template-columns: repeat(6, 1fr); } }
   .grid-2 { display: grid; grid-template-columns: 1fr; gap: 14px; margin-bottom: 14px; }
   @media (min-width: 820px) { .grid-2 { grid-template-columns: 1.35fr 1fr; } }
   .grid-eq { display: grid; grid-template-columns: 1fr; gap: 14px; margin-bottom: 14px; }
@@ -97,9 +99,10 @@
 
   .kpi { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; box-shadow: var(--shadow); cursor: pointer; }
   .kpi.selected { border: 2px solid var(--green-700); background: #fbfdf9; }
-  .kpi-label { font-size: 11.5px; color: var(--muted); font-weight: 600; display: flex; justify-content: space-between; gap: 4px; }
-  .kpi-val { font-size: 21px; font-weight: 800; color: var(--green-900); margin: 4px 0 2px; letter-spacing: -0.4px; }
-  .kpi-sub { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
+  .kpi-label { font-size: 11.5px; color: var(--muted); font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+  .kpi-val { font-size: 20px; font-weight: 800; color: var(--green-900); margin: 4px 0 3px; letter-spacing: -0.4px; }
+  .kpi-sub { font-size: 10.5px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+  .src-tag { font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 5px; background: #edf4ef; color: var(--green-800); white-space: nowrap; }
 
   .badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
   .b-up { background: var(--up-bg); color: var(--up); }
@@ -118,7 +121,6 @@
 
   label.fl { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
   input, select, textarea { width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 9px; font-size: 14px; font-family: inherit; background: #fff; color: var(--ink); }
-  input[type="checkbox"] { width: auto; transform: scale(1.2); }
   input:focus, select:focus, textarea:focus { outline: 2px solid var(--green-700); border-color: transparent; }
   .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 10px; }
   @media (min-width: 640px) { .form-grid-3 { grid-template-columns: repeat(3, 1fr); } }
@@ -174,7 +176,7 @@
       <div class="brand-mark">FD</div>
       <div>
         <h1>FieldDesk UK</h1>
-        <small id="hdr-sub">Barchart + AHDB Auto-Sync Desk</small>
+        <small id="hdr-sub">Barchart Futures + AHDB Corn Returns</small>
       </div>
     </div>
     <div class="header-actions">
@@ -187,6 +189,7 @@
 <div class="live-strip">
   <div class="live-strip-inner">
     <span class="pill" id="pill-futures"><span class="dot dot-warn"></span> Futures: syncing…</span>
+    <span class="pill" id="pill-cr"><span class="dot dot-warn"></span> Corn Returns: syncing…</span>
     <span class="pill" id="pill-fx"><span class="dot dot-warn"></span> GBP/EUR: loading…</span>
     <span class="pill" id="pill-usd"><span class="dot dot-warn"></span> GBP/USD: loading…</span>
     <span class="pill" id="pill-macro"><span class="dot dot-live"></span> Brent: $84.77</span>
@@ -221,6 +224,7 @@
       </div>
     </div>
 
+    <!-- 6 Commodity KPI Cards (includes Feed Barley!) -->
     <div class="grid-kpi" id="kpi-grid"></div>
 
     <div class="grid-2">
@@ -232,8 +236,9 @@
         <div class="chips" id="chart-crop-chips">
           <button class="chip active" onclick="setChartCrop('feedWheat')">Feed Wheat</button>
           <button class="chip" onclick="setChartCrop('millingWheat')">Milling Wheat</button>
-          <button class="chip" onclick="setChartCrop('osr')">OSR</button>
+          <button class="chip" onclick="setChartCrop('feedBarley')">Feed Barley</button>
           <button class="chip" onclick="setChartCrop('maltingBarley')">Malting Barley</button>
+          <button class="chip" onclick="setChartCrop('osr')">OSR</button>
           <button class="chip" onclick="setChartCrop('gbpEur')">Live GBP/EUR (30d)</button>
         </div>
         <div class="chart-box" id="overview-chart"></div>
@@ -242,24 +247,24 @@
       <div class="card">
         <h2>Live £0/mo Automation Status <span class="badge b-live">Auto</span></h2>
         <div class="stat-row">
+          <span><strong>AHDB Corn Returns (Ex-Farm)</strong><br><span class="sub" id="st-cr-sub">Weekly traded Wheat &amp; Barley (.xlsx)</span></span>
+          <span class="badge b-live" id="st-cr">Checking…</span>
+        </div>
+        <div class="stat-row">
           <span><strong>Futures (LW, ML, XR, SW)</strong><br><span class="sub" id="st-fut-sub">Barchart primary + AHDB fallback</span></span>
           <span class="badge b-live" id="st-fut">Checking…</span>
         </div>
         <div class="stat-row">
-          <span><strong>Ex-Farm Spot Derivation</strong><br><span class="sub" id="st-basis-sub">Auto-linked to futures + your basis</span></span>
-          <button class="btn btn-outline btn-sm" onclick="openUpdateModal('basis')">Edit Basis</button>
+          <span><strong>Spot Pricing Mode</strong><br><span class="sub" id="st-mode-sub">AHDB Corn Returns + Live OSR</span></span>
+          <button class="btn btn-outline btn-sm" onclick="openUpdateModal('basis')">Configure</button>
         </div>
         <div class="stat-row">
           <span><strong>GBP/EUR &amp; GBP/USD FX</strong><br><span class="sub">Frankfurter (ECB reference)</span></span>
           <span class="badge b-live" id="st-fx">Live</span>
         </div>
         <div class="stat-row">
-          <span><strong>UK Farming &amp; Grain News</strong><br><span class="sub">Agriland, Farmers Guide, Defra RSS</span></span>
+          <span><strong>UK News &amp; Store Air</strong><br><span class="sub">RSS auto-tags + Open-Meteo RH</span></span>
           <span class="badge b-live" id="st-news">Live</span>
-        </div>
-        <div class="stat-row">
-          <span><strong>Grain Store Ambient Air</strong><br><span class="sub">Open-Meteo hourly cooling slots</span></span>
-          <span class="badge b-live" id="st-wx">Live</span>
         </div>
       </div>
     </div>
@@ -267,7 +272,7 @@
     <div class="card">
       <h2>
         <span>UK Regional Ex-Farm Guide (£/t)</span>
-        <span class="sub">Tap your region to highlight</span>
+        <span class="sub" id="reg-subtitle">Tap your region to highlight</span>
       </h2>
       <div class="table-wrap"><table id="regional-table"></table></div>
     </div>
@@ -293,8 +298,8 @@
       <h2>Store vs. Sell — Carry Calculator</h2>
       <p class="sub" style="margin-top:-4px;margin-bottom:12px;">Pre-filled from your latest ICE London Feed Wheat (LW) futures curve.</p>
       <div class="form-grid form-grid-3">
-        <div><label class="fl">Nearby Contract (£/t)</label><input type="number" step="0.25" id="c-near" value="202.25" oninput="calcCarry()" /></div>
-        <div><label class="fl">Deferred Contract (£/t)</label><input type="number" step="0.25" id="c-far" value="210.25" oninput="calcCarry()" /></div>
+        <div><label class="fl">Nearby Contract (£/t)</label><input type="number" step="0.25" id="c-near" value="202.00" oninput="calcCarry()" /></div>
+        <div><label class="fl">Deferred Contract (£/t)</label><input type="number" step="0.25" id="c-far" value="209.75" oninput="calcCarry()" /></div>
         <div><label class="fl">Months to Hold</label><input type="number" step="1" min="1" max="18" id="c-months" value="6" oninput="calcCarry()" /></div>
         <div><label class="fl">Storage &amp; Cooling (£/t/mo)</label><input type="number" step="0.1" id="c-store" value="1.15" oninput="calcCarry()" /></div>
         <div><label class="fl">Working Capital / Overdraft (%)</label><input type="number" step="0.25" id="c-rate" value="6.5" oninput="calcCarry()" /></div>
@@ -309,8 +314,8 @@
       <div class="card">
         <h2>Group 1 Milling Wheat Pricer</h2>
         <div class="form-grid">
-          <div><label class="fl">Base Feed Ex-Farm (£/t)</label><input type="number" id="mw-base" value="196.25" oninput="calcPremiums()" /></div>
-          <div><label class="fl">Full Spec G1 Premium (£/t)</label><input type="number" id="mw-prem" value="34" oninput="calcPremiums()" /></div>
+          <div><label class="fl">Base Feed Ex-Farm (£/t)</label><input type="number" id="mw-base" value="198.5" oninput="calcPremiums()" /></div>
+          <div><label class="fl">Full Spec G1 Premium (£/t)</label><input type="number" id="mw-prem" value="32" oninput="calcPremiums()" /></div>
           <div><label class="fl">Protein (%)</label><input type="number" step="0.1" id="mw-prot" value="13.2" oninput="calcPremiums()" /></div>
           <div><label class="fl">Hagberg (sec)</label><input type="number" id="mw-hag" value="275" oninput="calcPremiums()" /></div>
           <div><label class="fl">Specific Weight (kg/hl)</label><input type="number" step="0.5" id="mw-spw" value="78" oninput="calcPremiums()" /></div>
@@ -333,8 +338,8 @@
       <div class="card">
         <h2>Spring Malting Barley Pricer</h2>
         <div class="form-grid">
-          <div><label class="fl">Feed Barley Base (£/t)</label><input type="number" id="mb-base" value="172.25" oninput="calcPremiums()" /></div>
-          <div><label class="fl">Malting Premium (£/t)</label><input type="number" id="mb-prem" value="28" oninput="calcPremiums()" /></div>
+          <div><label class="fl">Feed Barley Base (£/t)</label><input type="number" id="mb-base" value="178" oninput="calcPremiums()" /></div>
+          <div><label class="fl">Malting Premium (£/t)</label><input type="number" id="mb-prem" value="21.5" oninput="calcPremiums()" /></div>
           <div><label class="fl">Grain Nitrogen (%)</label><input type="number" step="0.05" id="mb-nitro" value="1.65" oninput="calcPremiums()" /></div>
           <div><label class="fl">Screenings &lt;2.25mm (%)</label><input type="number" step="0.5" id="mb-scr" value="4.0" oninput="calcPremiums()" /></div>
         </div>
@@ -440,22 +445,27 @@
 <div class="modal-backdrop" id="update-modal" onclick="if(event.target===this) closeUpdateModal()">
   <div class="modal">
     <div class="modal-head">
-      <h2>Basis, Quotes &amp; Farm Settings</h2>
+      <h2>Spot Pricing Mode, Basis &amp; Farm Settings</h2>
       <button class="btn btn-outline btn-sm" onclick="closeUpdateModal()">✕ Close</button>
     </div>
 
     <div class="chips">
-      <button class="chip active" id="mtab-btn-basis" onclick="switchModalTab('basis')">Auto Basis Link</button>
+      <button class="chip active" id="mtab-btn-basis" onclick="switchModalTab('basis')">Pricing Mode &amp; Basis</button>
       <button class="chip" id="mtab-btn-quick" onclick="switchModalTab('quick')">Manual Override</button>
       <button class="chip" id="mtab-btn-backup" onclick="switchModalTab('backup')">Backup</button>
       <button class="chip" id="mtab-btn-settings" onclick="switchModalTab('settings')">Farm &amp; Feed URL</button>
     </div>
 
     <div id="mtab-basis">
-      <div class="alert alert-green" style="margin-bottom:10px;">
-        <input type="checkbox" id="b-autolink" />
-        <label for="b-autolink" style="cursor:pointer;"><strong>Auto-update Ex-Farm Spot prices from daily Futures</strong><br><span class="sub">Spot KPIs &amp; Grain Store value track Barchart/AHDB futures automatically using your local basis below.</span></label>
+      <div style="margin-bottom:10px;">
+        <label class="fl">How should Overview Ex-Farm Spot prices update?</label>
+        <select id="b-mode">
+          <option value="cornReturns">AHDB Weekly Corn Returns (Real UK Wheat &amp; Barley) + Live Futures OSR</option>
+          <option value="futuresBasis">Daily Futures + My Local Basis Offsets (All Crops)</option>
+          <option value="manual">Manual Merchant Quotes Only</option>
+        </select>
       </div>
+      <p class="sub" style="margin-top:0;">Local basis offsets below apply to OSR always, and act as automatic fallback for any grain if AHDB suppresses a low-volume week:</p>
       <div class="form-grid">
         <div><label class="fl">Feed Wheat Basis vs ICE Near (£/t)</label><input type="number" step="0.5" id="b-fw" /></div>
         <div><label class="fl">G1 Milling Premium over Feed (£/t)</label><input type="number" step="0.5" id="b-mw" /></div>
@@ -464,11 +474,11 @@
         <div><label class="fl">OSR Basis vs MATIF £/t Near (£/t)</label><input type="number" step="0.5" id="b-osr" /></div>
         <div><label class="fl">Sugar Beet Contract Est. (£/t)</label><input type="number" step="0.25" id="b-sb" /></div>
       </div>
-      <button class="btn btn-green" style="width:100%;justify-content:center;" onclick="saveBasisSettings()">Save Basis &amp; Recalculate</button>
+      <button class="btn btn-green" style="width:100%;justify-content:center;" onclick="saveBasisSettings()">Save Pricing Mode &amp; Recalculate</button>
     </div>
 
     <div id="mtab-quick" style="display:none;">
-      <p class="sub" style="margin-top:0;">Enter fixed merchant bids to temporarily override auto-linked basis pricing.</p>
+      <p class="sub" style="margin-top:0;">Enter fixed merchant bids to switch to Manual Override mode until you switch back.</p>
       <div class="form-grid">
         <div><label class="fl">Feed Wheat Ex-Farm (£/t)</label><input type="number" step="0.5" id="q-fw" /></div>
         <div><label class="fl">G1 Milling Wheat (£/t)</label><input type="number" step="0.5" id="q-mw" /></div>
@@ -519,28 +529,40 @@
 const DEFAULT_STATE = {
   farm: { name: "Lincolnshire (Leadenham)", region: "East Midlands", lat: 53.05, lon: -0.58 },
   feedUrl: "./data/prices.json",
-  autoLinkBasis: true,
-  basis: { fw: -6.0, mwPrem: 34.0, fbDiff: -24.0, mbPrem: 28.0, osr: -12.0, sugarBeet: 34.80 },
+  spotMode: "cornReturns", // "cornReturns" | "futuresBasis" | "manual"
+  basis: { fw: -6.0, mwPrem: 34.0, fbDiff: -20.5, mbPrem: 21.5, osr: -12.0, sugarBeet: 34.80 },
   priceSourceLabel: "Barchart/AHDB 17 Dec 2026",
   futuresAutoSynced: false,
   curveSources: { iceWheat: "Seeded", matifWheat: "Seeded", matifOsr: "Seeded", iceSugar: "Seeded" },
-  macro: { brentUsd: 84.77, cbotWheatCents: 599.25 },
+  cornReturns: {
+    weekEnding: "2026-12-09",
+    sourceLabel: "AHDB Corn Returns (Seeded w/e 09 Dec 2026)",
+    autoSynced: false,
+    ukSpot: {
+      feedWheat:     { price: 198.50, chg: -1.20, tonnes: null },
+      millingWheat:  { price: 230.20, chg: -0.80, tonnes: null },
+      feedBarley:    { price: 178.00, chg: +0.50, tonnes: null },
+      maltingBarley: { price: 199.50, chg: -1.00, tonnes: null }
+    },
+    regional: {}
+  },
+  macro: { brentUsd: 84.77, cbotWheatCents: 546.25 },
   fx: { gbpEur: 1.1965, gbpUsd: 1.2867, date: "2026-12-17", live: false, history: [] },
   spot: {
-    feedWheat:     { name: "Feed Wheat",     price: 196.25, chg: +0.25, unit: "£/t", spec: "Ex-farm spot" },
-    millingWheat:  { name: "G1 Milling Wht", price: 230.25, chg: +0.25, unit: "£/t", spec: "13% pro / 250 Hag" },
-    maltingBarley: { name: "Malting Barley", price: 200.25, chg: +0.25, unit: "£/t", spec: "Spring <1.75% N" },
-    osr:           { name: "Oilseed Rape",   price: 417.80, chg: +5.01, unit: "£/t", spec: "Ex-farm 40% oil" },
-    sugarBeet:     { name: "Sugar Beet",     price: 34.80,  chg: 0.00,  unit: "£/t", spec: "27/28 est. + bonus" }
+    feedWheat:     { name: "Feed Wheat",     price: 198.50, chg: -1.20, spec: "Ex-farm spot",       srcTag: "AHDB" },
+    millingWheat:  { name: "G1 Milling Wht", price: 230.20, chg: -0.80, spec: "Bread milling",      srcTag: "AHDB" },
+    feedBarley:    { name: "Feed Barley",    price: 178.00, chg: +0.50, spec: "Ex-farm spot",       srcTag: "AHDB" },
+    maltingBarley: { name: "Malting Barley", price: 199.50, chg: -1.00, spec: "Premium malting",    srcTag: "AHDB" },
+    osr:           { name: "Oilseed Rape",   price: 417.80, chg: +5.01, spec: "Ex-farm 40% oil",    srcTag: "MATIF+Basis" },
+    sugarBeet:     { name: "Sugar Beet",     price: 34.80,  chg: 0.00,  spec: "27/28 est. + bonus", srcTag: "Contract" }
   },
-  feedBarleySpot: 172.25,
   dailyHistory: [
-    { d: "Jul", fw: 188, mw: 234, osr: 446, mb: 204 },
-    { d: "Aug", fw: 195, mw: 238, osr: 461, mb: 206 },
-    { d: "Sep", fw: 201, mw: 240, osr: 452, mb: 202 },
-    { d: "Oct", fw: 194, mw: 232, osr: 439, mb: 198 },
-    { d: "Nov", fw: 199, mw: 233, osr: 431, mb: 199 },
-    { d: "17 Dec", fw: 196.3, mw: 230.3, osr: 417.8, mb: 200.3 }
+    { d: "Jul",    fw: 188,   mw: 234,   fb: 168,   mb: 204,   osr: 446 },
+    { d: "Aug",    fw: 195,   mw: 238,   fb: 173,   mb: 206,   osr: 461 },
+    { d: "Sep",    fw: 201,   mw: 240,   fb: 179,   mb: 202,   osr: 452 },
+    { d: "Oct",    fw: 194,   mw: 232,   fb: 174,   mb: 198,   osr: 439 },
+    { d: "Nov",    fw: 199,   mw: 233,   fb: 177.5, mb: 199,   osr: 431 },
+    { d: "17 Dec", fw: 198.5, mw: 230.2, fb: 178.0, mb: 199.5, osr: 417.8 }
   ],
   regionalOffsets: {
     "East Midlands":            { fw:  0.0, mw:  0.0, fb:  0.0, osr:  0.0 },
@@ -556,12 +578,12 @@ const DEFAULT_STATE = {
     iceWheat: {
       label: "UK (ICE) Feed Wheat", currency: "GBP", barchartRoot: "LW",
       contracts: [
-        { m: "Jan-27", p: 202.25, chg: +0.25 },
-        { m: "Mar-27", p: 205.00, chg: +0.25 },
-        { m: "May-27", p: 207.75, chg: +0.25 },
-        { m: "Jul-27", p: 210.25, chg: +0.25 },
-        { m: "Nov-27", p: 212.50, chg: 0.00 },
-        { m: "May-28", p: 199.25, chg: 0.00 }
+        { m: "Jan-27", p: 202.00, chg: +0.50 },
+        { m: "Mar-27", p: 204.75, chg: +0.50 },
+        { m: "May-27", p: 207.50, chg: +0.50 },
+        { m: "Jul-27", p: 209.75, chg: 0.00 },
+        { m: "Nov-27", p: 190.75, chg: -0.75 },
+        { m: "May-28", p: 198.75, chg: -1.00 }
       ]
     },
     matifWheat: {
@@ -571,7 +593,7 @@ const DEFAULT_STATE = {
         { m: "May-27", p: 234.00, chg: -2.50 },
         { m: "Sep-27", p: 227.50, chg: -1.50 },
         { m: "Dec-27", p: 232.00, chg: -1.50 },
-        { m: "May-28", p: 220.25, chg: -0.75 }
+        { m: "May-28", p: 221.00, chg: -2.25 }
       ]
     },
     matifOsr: {
@@ -580,8 +602,8 @@ const DEFAULT_STATE = {
         { m: "Feb-27", p: 514.25, chg: +6.00 },
         { m: "May-27", p: 518.50, chg: +5.50 },
         { m: "Aug-27", p: 505.00, chg: +3.50 },
-        { m: "Nov-27", p: 503.25, chg: +3.00 },
-        { m: "May-28", p: 499.50, chg: +2.25 }
+        { m: "Nov-27", p: 500.25, chg: +12.50 },
+        { m: "May-28", p: 497.25, chg: +10.50 }
       ]
     },
     iceSugar: {
@@ -596,31 +618,31 @@ const DEFAULT_STATE = {
     }
   },
   store: [
-    { id: 1, crop: "feedWheat",     name: "Bay 1 — Dawsum Feed",     tonnes: 420, target: 205 },
+    { id: 1, crop: "feedWheat",     name: "Bay 1 — Dawsum Feed",      tonnes: 420, target: 205 },
     { id: 2, crop: "millingWheat",  name: "Bay 2 — Crusoe G1 (13.3%)", tonnes: 260, target: 230 },
-    { id: 3, crop: "maltingBarley", name: "Bay 3 — Laureate Spring", tonnes: 180, target: 205 },
+    { id: 3, crop: "maltingBarley", name: "Bay 3 — Laureate Spring",  tonnes: 180, target: 205 },
     { id: 4, crop: "osr",           name: "Silo 1 — OSR (43.8% oil)", tonnes: 145, target: 430 }
   ]
 };
 
 const FALLBACK_NEWS = [
   {
-    title: "ICE London Feed Wheat May '27 edges up to £207.75/t (+0.25) while Paris Milling eases",
-    source: "Barchart / AHDB (Cached)", date: "17 Dec 2026", url: "https://www.barchart.com/futures/quotes/LW*0/futures-prices",
-    commodity: "wheat", sentiment: "neutral",
-    takeaway: "UK feed wheat is holding firmer than Paris milling wheat today. Check deferred carry to Jul/Nov-27 against your storage costs."
+    title: "ICE London Feed Wheat Jan '27 rises to £202.00/t (+0.50); May '27 at £207.50/t",
+    source: "AHDB / Barchart (Cached)", date: "17 Dec 2026", url: "https://www.barchart.com/futures/quotes/LW*0/futures-prices",
+    commodity: "wheat", sentiment: "bullish",
+    takeaway: "Old-crop UK feed wheat futures carry an inverse over Nov-27 new crop (£190.75/t). Compare old-crop spot bids carefully."
   },
   {
-    title: "Paris rapeseed rebounds €6.00/t on Feb '27 to €514.25/t; ICE White Sugar #5 gains $4.10/t",
+    title: "UK maltster barley usage forecast to tighten in 2026/27 while feed barley holds firm near £174–184/t",
+    source: "ADM / Market Wire (Cached)", date: "10 Dec 2026", url: "https://ahdb.org.uk/cereals-oilseeds/ex-farm-prices-summary",
+    commodity: "barley", sentiment: "neutral",
+    takeaway: "Malting premiums are under pressure from softer distilling demand, while tight UK feed barley keeps a firm floor under feed values."
+  },
+  {
+    title: "Paris rapeseed rebounds on Feb '27 to €514.25/t; ICE White Sugar #5 gains $4.10/t",
     source: "Barchart (Cached)", date: "17 Dec 2026", url: "https://www.barchart.com/futures/quotes/XR*0/futures-prices",
     commodity: "osr", sentiment: "bullish",
     takeaway: "Firm Euronext OSR lifts UK ex-farm parity. Use the Premiums tab to factor in your 40%+ oil bonus before locking in tonnage."
-  },
-  {
-    title: "UK cereal output confirmed at lowest level in decades — domestic basis stays supported",
-    source: "Agriland UK (Cached)", date: "14 Dec 2026", url: "https://www.agriland.co.uk/",
-    commodity: "wheat", sentiment: "bullish",
-    takeaway: "Tight UK home-grown supply helps insulate local ex-farm basis when global futures dip."
   }
 ];
 
@@ -632,19 +654,27 @@ let liveNews = [...FALLBACK_NEWS];
 
 function loadState() {
   try {
-    const raw = localStorage.getItem("fielddesk_uk_v31");
+    // Seamless migration from v3.1 or v3.0 so user never loses Grain Store lots!
+    const raw = localStorage.getItem("fielddesk_uk_v32")
+      || localStorage.getItem("fielddesk_uk_v31")
+      || localStorage.getItem("fielddesk_uk_v3");
     if (!raw) return structuredClone(DEFAULT_STATE);
     const p = JSON.parse(raw);
-    return {
+    const merged = {
       ...structuredClone(DEFAULT_STATE),
       ...p,
       farm: { ...DEFAULT_STATE.farm, ...(p.farm || {}) },
       basis: { ...DEFAULT_STATE.basis, ...(p.basis || {}) },
-      curveSources: { ...DEFAULT_STATE.curveSources, ...(p.curveSources || {}) }
+      curveSources: { ...DEFAULT_STATE.curveSources, ...(p.curveSources || {}) },
+      cornReturns: { ...DEFAULT_STATE.cornReturns, ...(p.cornReturns || {}) },
+      spot: { ...DEFAULT_STATE.spot, ...(p.spot || {}) }
     };
+    if (!merged.spot.feedBarley) merged.spot.feedBarley = structuredClone(DEFAULT_STATE.spot.feedBarley);
+    if (!p.spotMode) merged.spotMode = p.autoLinkBasis === false ? "manual" : "cornReturns";
+    return merged;
   } catch { return structuredClone(DEFAULT_STATE); }
 }
-function saveState() { try { localStorage.setItem("fielddesk_uk_v31", JSON.stringify(state)); } catch {} }
+function saveState() { try { localStorage.setItem("fielddesk_uk_v32", JSON.stringify(state)); } catch {} }
 function toast(msg) {
   const el = document.getElementById("toast");
   el.textContent = msg; el.classList.add("show");
@@ -659,28 +689,60 @@ function switchView(name) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-function deriveSpotFromFutures() {
-  if (!state.autoLinkBasis) return;
+// ================= SMART SPOT PRICING ENGINE =================
+function applySpotPricing() {
+  if (state.spotMode === "manual") {
+    ["feedWheat", "millingWheat", "feedBarley", "maltingBarley", "osr", "sugarBeet"].forEach(k => {
+      state.spot[k].srcTag = "Manual";
+    });
+    return;
+  }
+
+  // Compute Futures + Basis values first (used directly in futuresBasis mode & as fallback if a Corn Returns grade is suppressed)
   const ice = state.futures.iceWheat?.contracts?.[0];
   const osr = state.futures.matifOsr?.contracts?.[0];
-  if (ice) {
-    const fw = Number((ice.p + state.basis.fw).toFixed(2));
-    const mw = Number((fw + state.basis.mwPrem).toFixed(2));
-    const fb = Number((fw + state.basis.fbDiff).toFixed(2));
-    const mb = Number((fb + state.basis.mbPrem).toFixed(2));
-    state.spot.feedWheat.price = fw; state.spot.feedWheat.chg = ice.chg;
-    state.spot.millingWheat.price = mw; state.spot.millingWheat.chg = ice.chg;
-    state.feedBarleySpot = fb;
-    state.spot.maltingBarley.price = mb; state.spot.maltingBarley.chg = ice.chg;
-  }
+  const fbFw = ice ? Number((ice.p + state.basis.fw).toFixed(2)) : state.spot.feedWheat.price;
+  const fbMw = Number((fbFw + state.basis.mwPrem).toFixed(2));
+  const fbFb = Number((fbFw + state.basis.fbDiff).toFixed(2));
+  const fbMb = Number((fbFb + state.basis.mbPrem).toFixed(2));
+  const iceChg = ice ? ice.chg : 0;
+
+  const derived = {
+    feedWheat:     { price: fbFw, chg: iceChg },
+    millingWheat:  { price: fbMw, chg: iceChg },
+    feedBarley:    { price: fbFb, chg: iceChg },
+    maltingBarley: { price: fbMb, chg: iceChg }
+  };
+
+  const crSpot = state.cornReturns?.ukSpot || {};
+  const weShort = state.cornReturns?.weekEnding ? state.cornReturns.weekEnding.slice(5) : "";
+
+  ["feedWheat", "millingWheat", "feedBarley", "maltingBarley"].forEach(k => {
+    if (state.spotMode === "cornReturns" && crSpot[k] && typeof crSpot[k].price === "number") {
+      state.spot[k].price = crSpot[k].price;
+      state.spot[k].chg = Number(crSpot[k].chg || 0);
+      state.spot[k].srcTag = state.cornReturns.autoSynced ? `AHDB ${weShort}` : "AHDB";
+      if (crSpot[k].tonnes) {
+        state.spot[k].spec = `${Number(crSpot[k].tonnes).toLocaleString("en-GB")}t traded`;
+      }
+    } else {
+      state.spot[k].price = derived[k].price;
+      state.spot[k].chg = derived[k].chg;
+      state.spot[k].srcTag = "ICE+Basis";
+    }
+  });
+
   if (osr) {
     const osrGbp = osr.p / state.fx.gbpEur;
     state.spot.osr.price = Number((osrGbp + state.basis.osr).toFixed(2));
     state.spot.osr.chg = Number((osr.chg / state.fx.gbpEur).toFixed(2));
+    state.spot.osr.srcTag = "MATIF+Basis";
   }
   state.spot.sugarBeet.price = Number(state.basis.sugarBeet);
+  state.spot.sugarBeet.srcTag = "Contract";
 }
 
+// ================= AUTOMATION 1: GITHUB ACTIONS DAILY FUTURES + WEEKLY CORN RETURNS =================
 async function fetchAutoFuturesJSON() {
   const url = (state.feedUrl || "./data/prices.json").trim();
   const sep = url.includes("?") ? "&" : "?";
@@ -688,10 +750,14 @@ async function fetchAutoFuturesJSON() {
     const res = await fetch(`${url}${sep}t=${Date.now()}`, { cache: "no-store" });
     if (!res.ok) throw new Error("HTTP " + res.status);
     const data = await res.json();
+
     if (data.futures) {
       for (const k of ["iceWheat", "matifWheat", "matifOsr", "iceSugar"]) {
         if (data.futures[k]?.contracts?.length) state.futures[k] = data.futures[k];
       }
+    }
+    if (data.cornReturns && data.cornReturns.ukSpot) {
+      state.cornReturns = data.cornReturns;
     }
     if (data.curveSources) state.curveSources = { ...state.curveSources, ...data.curveSources };
     if (data.macro) state.macro = { ...state.macro, ...data.macro };
@@ -700,27 +766,44 @@ async function fetchAutoFuturesJSON() {
       state.fx.gbpUsd = data.fx.gbpUsd || state.fx.gbpUsd;
       state.fx.date = data.fx.date || state.fx.date;
     }
-    if (Array.isArray(data.dailyHistory) && data.dailyHistory.length >= 2) state.dailyHistory = data.dailyHistory;
+    if (Array.isArray(data.dailyHistory) && data.dailyHistory.length >= 2) {
+      state.dailyHistory = data.dailyHistory;
+    }
     state.priceSourceLabel = data.sourceLabel || ("Synced " + (data.updatedAt || "").slice(0, 16));
     state.futuresAutoSynced = Boolean(data.autoSynced);
-    deriveSpotFromFutures();
+    applySpotPricing();
     saveState();
 
-    const pill = document.getElementById("pill-futures");
-    const stBadge = document.getElementById("st-fut");
+    // Update top status pills & automation card
+    const pillF = document.getElementById("pill-futures");
+    const stF = document.getElementById("st-fut");
     if (data.autoSynced) {
-      pill.innerHTML = `<span class="dot dot-live"></span> Futures: <strong>${state.priceSourceLabel}</strong>`;
-      stBadge.className = "badge b-live"; stBadge.textContent = "AUTO LIVE";
+      pillF.innerHTML = `<span class="dot dot-live"></span> Futures: <strong>${state.priceSourceLabel}</strong>`;
+      stF.className = "badge b-live"; stF.textContent = "AUTO LIVE";
     } else {
-      pill.innerHTML = `<span class="dot dot-manual"></span> Futures: ${state.priceSourceLabel}`;
-      stBadge.className = "badge b-manual"; stBadge.textContent = "Ready (Run Action)";
+      pillF.innerHTML = `<span class="dot dot-manual"></span> Futures: ${state.priceSourceLabel}`;
+      stF.className = "badge b-manual"; stF.textContent = "Ready (Run Action)";
     }
     document.getElementById("st-fut-sub").textContent = state.priceSourceLabel;
+
+    const pillCR = document.getElementById("pill-cr");
+    const stCR = document.getElementById("st-cr");
+    if (state.cornReturns?.autoSynced) {
+      pillCR.innerHTML = `<span class="dot dot-live"></span> Corn Returns: <strong>w/e ${state.cornReturns.weekEnding}</strong>`;
+      stCR.className = "badge b-live"; stCR.textContent = "AUTO LIVE";
+    } else {
+      pillCR.innerHTML = `<span class="dot dot-manual"></span> Corn Returns: w/e ${state.cornReturns.weekEnding || "seeded"}`;
+      stCR.className = "badge b-manual"; stCR.textContent = "Seeded";
+    }
+    document.getElementById("st-cr-sub").textContent = state.cornReturns?.sourceLabel || "Weekly AHDB Ex-Farm";
+
     updateMacroPill();
     return true;
   } catch {
-    document.getElementById("pill-futures").innerHTML = `<span class="dot dot-warn"></span> Futures: cached (${state.priceSourceLabel})`;
+    document.getElementById("pill-futures").innerHTML = `<span class="dot dot-warn"></span> Futures: cached`;
+    document.getElementById("pill-cr").innerHTML = `<span class="dot dot-warn"></span> Corn Returns: cached`;
     document.getElementById("st-fut").textContent = "Cached";
+    document.getElementById("st-cr").textContent = "Cached";
     return false;
   }
 }
@@ -752,7 +835,7 @@ async function fetchLiveFX() {
         const hRes = await fetch(`https://api.frankfurter.dev/v2/rates?base=GBP&quotes=EUR&from=${iso(dFrom)}&to=${iso(dTo)}`);
         if (hRes.ok) { const hData = await hRes.json(); if (Array.isArray(hData) && hData.length > 2) state.fx.history = hData.map(x => ({ d: x.date.slice(5), v: Number(x.rate) })); }
       } catch {}
-      deriveSpotFromFutures(); saveState();
+      applySpotPricing(); saveState();
       pillFx.innerHTML = `<span class="dot dot-live"></span> GBP/EUR: <strong>${state.fx.gbpEur.toFixed(4)}</strong>`;
       pillUsd.innerHTML = `<span class="dot dot-live"></span> GBP/USD: <strong>${state.fx.gbpUsd.toFixed(4)}</strong>`;
       document.getElementById("st-fx").textContent = "LIVE • " + obsDate;
@@ -789,12 +872,10 @@ async function fetchLiveWeather() {
     if (bestH) desc += ` • Best cooling slot: ${bestH.time} (${Math.round(bestH.t)}°C / ${bestH.rh}% RH)`;
     document.getElementById("wx-desc").textContent = desc;
     document.getElementById("pill-wx").innerHTML = `<span class="dot dot-live"></span> ${Math.round(t)}°C / ${rh}% RH`;
-    document.getElementById("st-wx").textContent = "LIVE";
     return true;
   } catch {
     document.getElementById("wx-desc").textContent = "Offline — reconnect to refresh store weather.";
     document.getElementById("pill-wx").innerHTML = `<span class="dot dot-warn"></span> Weather offline`;
-    document.getElementById("st-wx").textContent = "Offline";
     return false;
   }
 }
@@ -862,24 +943,30 @@ async function syncAllLive() {
   await Promise.all([fetchLiveFX(), fetchAutoFuturesJSON(), fetchLiveWeather(), fetchLiveNews(false)]);
   renderAll();
   btn.textContent = "↻ Sync All";
-  toast("Synced Barchart/AHDB Futures, FX, Weather & News!");
+  toast("Synced Barchart Futures, AHDB Corn Returns, FX & News!");
 }
 
+// ================= RENDERING =================
 function renderKPIs() {
   const grid = document.getElementById("kpi-grid");
-  const keys = ["feedWheat", "millingWheat", "maltingBarley", "osr", "sugarBeet"];
+  const keys = ["feedWheat", "millingWheat", "feedBarley", "maltingBarley", "osr", "sugarBeet"];
   grid.innerHTML = keys.map(k => {
     const c = state.spot[k], up = c.chg > 0, dn = c.chg < 0;
     const badgeCls = up ? "b-up" : (dn ? "b-down" : "b-neutral"), sign = up ? "+" : "";
-    return `<div class="kpi ${activeChartCrop === k ? 'selected' : ''}" onclick="setChartCrop('${k === 'sugarBeet' ? 'feedWheat' : k}')">
+    const clickKey = k === "sugarBeet" ? "feedWheat" : k;
+    return `<div class="kpi ${activeChartCrop === k ? 'selected' : ''}" onclick="setChartCrop('${clickKey}')">
       <div class="kpi-label"><span>${c.name}</span><span class="badge ${badgeCls}">${sign}£${c.chg.toFixed(2)}</span></div>
-      <div class="kpi-val">£${c.price.toFixed(2)}<span style="font-size:12px;font-weight:500;color:var(--muted);">/t</span></div>
-      <div class="kpi-sub"><span>${c.spec}</span><span>${state.autoLinkBasis && k !== 'sugarBeet' ? 'Auto' : 'Manual'}</span></div>
+      <div class="kpi-val">£${c.price.toFixed(2)}<span style="font-size:11.5px;font-weight:500;color:var(--muted);">/t</span></div>
+      <div class="kpi-sub"><span>${c.spec}</span><span class="src-tag">${c.srcTag || "Auto"}</span></div>
     </div>`;
   }).join("");
-  document.getElementById("st-basis-sub").textContent = state.autoLinkBasis
-    ? `Auto: ICE ${state.basis.fw >= 0 ? '+' : ''}£${state.basis.fw}/t • OSR ${state.basis.osr >= 0 ? '+' : ''}£${state.basis.osr}/t`
-    : "Manual merchant override active";
+
+  const modeLabels = {
+    cornReturns: "AHDB Corn Returns (Wheat/Barley) + MATIF OSR",
+    futuresBasis: `Daily Futures + Basis (Wht ${state.basis.fw >= 0 ? '+' : ''}£${state.basis.fw}/t)`,
+    manual: "Manual merchant override active"
+  };
+  document.getElementById("st-mode-sub").textContent = modeLabels[state.spotMode] || modeLabels.cornReturns;
 }
 
 function setChartCrop(crop) {
@@ -930,22 +1017,53 @@ function renderOverviewChart() {
     drawSVGLineChart("overview-chart", hist.map(x => x.d), hist.map(x => x.v), "€", "", "#25543c");
     return;
   }
-  const map = { feedWheat: ["UK Feed Wheat Trend", "fw"], millingWheat: ["G1 Milling Wheat Trend", "mw"], osr: ["UK Oilseed Rape Trend", "osr"], maltingBarley: ["Malting Barley Trend", "mb"] };
-  const [title, field] = map[activeChartCrop];
+  const map = {
+    feedWheat:     ["UK Feed Wheat Trend", "fw"],
+    millingWheat:  ["G1 Milling Wheat Trend", "mw"],
+    feedBarley:    ["UK Feed Barley Trend", "fb"],
+    maltingBarley: ["Malting Barley Trend", "mb"],
+    osr:           ["UK Oilseed Rape Trend", "osr"]
+  };
+  const [title, field] = map[activeChartCrop] || map.feedWheat;
   titleEl.textContent = title;
-  badgeEl.className = "badge " + (state.futuresAutoSynced ? "b-live" : "b-manual");
-  badgeEl.textContent = state.priceSourceLabel;
+  badgeEl.className = "badge " + ((state.futuresAutoSynced || state.cornReturns?.autoSynced) ? "b-live" : "b-manual");
+  badgeEl.textContent = state.spot[activeChartCrop]?.srcTag || state.priceSourceLabel;
   const h = state.dailyHistory.slice(-24);
-  const vals = h.map(x => Number(x[field])); vals[vals.length - 1] = state.spot[activeChartCrop].price;
+  const vals = h.map(x => {
+    if (x[field] !== undefined && x[field] !== null) return Number(x[field]);
+    if (field === "fb") return Number((x.fw || 195) - 20);
+    return Number(x.fw || 195);
+  });
+  vals[vals.length - 1] = state.spot[activeChartCrop].price;
   drawSVGLineChart("overview-chart", h.map(x => x.d), vals, "£", "", "#1b3d2c");
 }
 
 function renderRegionalTable() {
-  const fw = state.spot.feedWheat.price, mw = state.spot.millingWheat.price, fb = state.feedBarleySpot, osr = state.spot.osr.price;
-  let html = `<thead><tr><th>UK Region</th><th class="num">Feed Wht</th><th class="num">G1 Milling</th><th class="num">Feed Barley</th><th class="num">OSR</th></tr></thead><tbody>`;
+  const fw = state.spot.feedWheat.price, mw = state.spot.millingWheat.price;
+  const fb = state.spot.feedBarley.price, mb = state.spot.maltingBarley.price, osr = state.spot.osr.price;
+  const crReg = state.cornReturns?.regional || {};
+  const hasRealReg = Object.keys(crReg).length > 0 && state.spotMode === "cornReturns";
+  document.getElementById("reg-subtitle").textContent = hasRealReg
+    ? `AHDB regional trades where reported • tap your region`
+    : `Tap your region to highlight`;
+
+  let html = `<thead><tr><th>UK Region</th><th class="num">Feed Wht</th><th class="num">G1 Milling</th><th class="num">Feed Barley</th><th class="num">Malting</th><th class="num">OSR</th></tr></thead><tbody>`;
   Object.entries(state.regionalOffsets).forEach(([reg, o]) => {
     const hi = reg === state.farm.region ? "highlight" : "";
-    html += `<tr class="${hi}" style="cursor:pointer" onclick="selectRegion('${reg}')"><td>${reg}${hi ? ' ★' : ''}</td><td class="num">£${(fw + o.fw).toFixed(2)}</td><td class="num">£${(mw + o.mw).toFixed(2)}</td><td class="num">£${(fb + o.fb).toFixed(2)}</td><td class="num">£${(osr + o.osr).toFixed(2)}</td></tr>`;
+    const rr = hasRealReg ? (crReg[reg] || {}) : {};
+    const vFw = rr.feedWheat ?? (fw + o.fw);
+    const vMw = rr.millingWheat ?? (mw + o.mw);
+    const vFb = rr.feedBarley ?? (fb + o.fb);
+    const vMb = rr.maltingBarley ?? (mb + o.fb);
+    const vOsr = osr + o.osr;
+    html += `<tr class="${hi}" style="cursor:pointer" onclick="selectRegion('${reg}')">
+      <td>${reg}${hi ? ' ★' : ''}</td>
+      <td class="num">£${vFw.toFixed(2)}</td>
+      <td class="num">£${vMw.toFixed(2)}</td>
+      <td class="num">£${vFb.toFixed(2)}</td>
+      <td class="num">£${vMb.toFixed(2)}</td>
+      <td class="num">£${vOsr.toFixed(2)}</td>
+    </tr>`;
   });
   document.getElementById("regional-table").innerHTML = html + "</tbody>";
 }
@@ -1063,14 +1181,15 @@ function renderShock(presetLabel = "") {
   box.innerHTML = `<div><strong>${presetLabel ? presetLabel + " → " : ""}Portfolio Impact: ${deltaVal >= 0 ? "+" : ""}£${Math.round(deltaVal).toLocaleString("en-GB")}</strong><br>Projected Unsold Store: <strong>£${Math.round(newVal).toLocaleString("en-GB")}</strong> (Baseline: £${Math.round(baseVal).toLocaleString("en-GB")})</div>`;
 }
 
-function getCropPrice(k) { return k === "feedBarley" ? state.feedBarleySpot : (state.spot[k]?.price || 195); }
+function getCropPrice(k) { return state.spot[k]?.price || 195; }
 function getCropLabel(k) { return { feedWheat: "Feed Wheat", millingWheat: "G1 Milling Wht", feedBarley: "Feed Barley", maltingBarley: "Malting Barley", osr: "Oilseed Rape" }[k] || k; }
 function calcStoreTotal() { return state.store.reduce((s, l) => s + l.tonnes * getCropPrice(l.crop), 0); }
 
 function renderStore() {
   const totalVal = calcStoreTotal(), totalT = state.store.reduce((s, l) => s + l.tonnes, 0);
   document.getElementById("store-total-val").textContent = "£" + Math.round(totalVal).toLocaleString("en-GB");
-  document.getElementById("store-sub-val").textContent = `${totalT.toLocaleString("en-GB")}t across ${state.store.length} lots • ${state.autoLinkBasis ? "auto-tracking live futures + basis" : "manual quotes"}`;
+  const modeTxt = state.spotMode === "cornReturns" ? "AHDB Corn Returns + Live OSR" : (state.spotMode === "futuresBasis" ? "Live Futures + Basis" : "Manual Quotes");
+  document.getElementById("store-sub-val").textContent = `${totalT.toLocaleString("en-GB")}t across ${state.store.length} lots • ${modeTxt}`;
   const hits = [];
   let html = `<thead><tr><th>Lot</th><th class="num">Tonnes</th><th class="num">Now</th><th class="num">Target</th><th class="num">Value</th><th></th></tr></thead><tbody>`;
   state.store.forEach(l => {
@@ -1096,7 +1215,7 @@ function addGrainLot() {
 function deleteLot(id) { state.store = state.store.filter(l => l.id !== id); saveState(); renderStore(); toast("Lot removed"); }
 
 function openUpdateModal(tab = "basis") {
-  document.getElementById("b-autolink").checked = state.autoLinkBasis;
+  document.getElementById("b-mode").value = state.spotMode || "cornReturns";
   document.getElementById("b-fw").value = state.basis.fw;
   document.getElementById("b-mw").value = state.basis.mwPrem;
   document.getElementById("b-fb").value = state.basis.fbDiff;
@@ -1106,7 +1225,7 @@ function openUpdateModal(tab = "basis") {
 
   document.getElementById("q-fw").value = state.spot.feedWheat.price;
   document.getElementById("q-mw").value = state.spot.millingWheat.price;
-  document.getElementById("q-fb").value = state.feedBarleySpot;
+  document.getElementById("q-fb").value = state.spot.feedBarley.price;
   document.getElementById("q-mb").value = state.spot.maltingBarley.price;
   document.getElementById("q-osr").value = state.spot.osr.price;
   document.getElementById("q-sb").value = state.spot.sugarBeet.price;
@@ -1129,27 +1248,27 @@ function switchModalTab(tab) {
 }
 
 function saveBasisSettings() {
-  state.autoLinkBasis = document.getElementById("b-autolink").checked;
+  state.spotMode = document.getElementById("b-mode").value;
   state.basis.fw = parseFloat(document.getElementById("b-fw").value) || 0;
   state.basis.mwPrem = parseFloat(document.getElementById("b-mw").value) || 0;
   state.basis.fbDiff = parseFloat(document.getElementById("b-fb").value) || 0;
   state.basis.mbPrem = parseFloat(document.getElementById("b-mb").value) || 0;
   state.basis.osr = parseFloat(document.getElementById("b-osr").value) || 0;
   state.basis.sugarBeet = parseFloat(document.getElementById("b-sb").value) || 33;
-  deriveSpotFromFutures(); saveState(); renderAll(); closeUpdateModal();
-  toast(state.autoLinkBasis ? "Auto-basis linked to live futures!" : "Basis saved");
+  applySpotPricing(); saveState(); renderAll(); closeUpdateModal();
+  toast("Pricing mode & basis saved!");
 }
 
 function saveQuickQuotes() {
-  state.autoLinkBasis = false;
+  state.spotMode = "manual";
   const upd = (k, id) => {
     const nv = parseFloat(document.getElementById(id).value);
     if (!isNaN(nv) && nv > 0) { state.spot[k].chg = Number((nv - state.spot[k].price).toFixed(2)); state.spot[k].price = nv; }
   };
-  upd("feedWheat", "q-fw"); upd("millingWheat", "q-mw"); upd("maltingBarley", "q-mb"); upd("osr", "q-osr"); upd("sugarBeet", "q-sb");
-  const nfb = parseFloat(document.getElementById("q-fb").value);
-  if (!isNaN(nfb) && nfb > 0) state.feedBarleySpot = nfb;
-  saveState(); renderAll(); closeUpdateModal(); toast("Manual merchant quotes saved!");
+  upd("feedWheat", "q-fw"); upd("millingWheat", "q-mw"); upd("feedBarley", "q-fb");
+  upd("maltingBarley", "q-mb"); upd("osr", "q-osr"); upd("sugarBeet", "q-sb");
+  applySpotPricing(); saveState(); renderAll(); closeUpdateModal();
+  toast("Manual merchant quotes saved!");
 }
 
 function saveFarmSettings() {
@@ -1178,18 +1297,20 @@ function importBackup(evt) {
 }
 function resetDefaults() {
   if (!confirm("Reset local settings and grain store?")) return;
-  localStorage.removeItem("fielddesk_uk_v31");
+  localStorage.removeItem("fielddesk_uk_v32");
   state = structuredClone(DEFAULT_STATE);
   renderAll(); closeUpdateModal(); syncAllLive();
 }
 
 function renderAll() {
-  deriveSpotFromFutures();
+  applySpotPricing();
   renderKPIs(); renderOverviewChart(); renderRegionalTable(); renderFutures();
   calcCarry(); renderNews(); renderStore(); updateMacroPill();
   document.getElementById("mw-base").value = state.spot.feedWheat.price;
   document.getElementById("osr-base").value = state.spot.osr.price;
-  document.getElementById("mb-base").value = state.feedBarleySpot;
+  document.getElementById("mb-base").value = state.spot.feedBarley.price;
+  const curMbSpread = Math.max(0, Number((state.spot.maltingBarley.price - state.spot.feedBarley.price).toFixed(2)));
+  document.getElementById("mb-prem").value = curMbSpread;
   calcPremiums();
 }
 
