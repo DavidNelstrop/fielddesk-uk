@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fielddesk-uk-v3.1';
+const CACHE_NAME = 'fielddesk-uk-v3.2';
 const APP_SHELL = [
   './',
   './index.html',
