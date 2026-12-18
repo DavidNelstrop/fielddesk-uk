@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-17T20:37:24Z",
-  "sourceLabel": "Barchart \u2022 17 Dec 20:37 UTC",
+  "updatedAt": "2026-12-18T08:57:21Z",
+  "sourceLabel": "Barchart \u2022 18 Dec 08:57 UTC",
   "autoSynced": true,
   "curveSources": {
     "iceWheat": "Barchart",
@@ -37,13 +37,13 @@
     "regional": {}
   },
   "fx": {
-    "gbpEur": 1.1948,
-    "date": "2026-12-17",
-    "gbpUsd": 1.2789
+    "gbpEur": 1.194,
+    "date": "2026-12-18",
+    "gbpUsd": 1.2783
   },
   "macro": {
-    "brentUsd": 87.44,
-    "cbotWheatCents": 551.25
+    "brentUsd": 87.05,
+    "cbotWheatCents": 550.25
   },
   "futures": {
     "iceWheat": {
@@ -194,33 +194,33 @@
       "contracts": [
         {
           "m": "Mar-27",
-          "p": 513.7,
-          "chg": 8.8
+          "p": 514.6,
+          "chg": 0.9
         },
         {
           "m": "May-27",
-          "p": 513.1,
-          "chg": 8.4
+          "p": 513.9,
+          "chg": 0.8
         },
         {
           "m": "Aug-27",
-          "p": 508.0,
-          "chg": 7.8
+          "p": 508.7,
+          "chg": 0.7
         },
         {
           "m": "Oct-27",
-          "p": 503.3,
-          "chg": 6.9
+          "p": 504.3,
+          "chg": 1.0
         },
         {
           "m": "Dec-27",
-          "p": 501.0,
-          "chg": 6.3
+          "p": 502.1,
+          "chg": 1.1
         },
         {
           "m": "Mar-28",
-          "p": 501.7,
-          "chg": 5.7
+          "p": 502.7,
+          "chg": 1.0
         },
         {
           "m": "May-28",
@@ -283,6 +283,14 @@
       "fb": 178.0,
       "mb": 199.5,
       "osr": 418.4
+    },
+    {
+      "d": "18 Dec",
+      "fw": 198.5,
+      "mw": 230.2,
+      "fb": 178.0,
+      "mb": 199.5,
+      "osr": 418.7
     }
   ]
 }
