@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-24T18:53:11Z",
-  "sourceLabel": "Barchart \u2022 24 Dec 18:53 UTC",
+  "updatedAt": "2026-12-25T08:56:33Z",
+  "sourceLabel": "Barchart \u2022 25 Dec 08:56 UTC",
   "autoSynced": true,
   "curveSources": {
     "iceWheat": "Barchart",
@@ -37,9 +37,9 @@
     "regional": {}
   },
   "fx": {
-    "gbpEur": 1.1959,
-    "date": "2026-12-24",
-    "gbpUsd": 1.2776
+    "gbpEur": 1.1958,
+    "date": "2026-12-25",
+    "gbpUsd": 1.2781
   },
   "macro": {
     "brentUsd": 88.22,
@@ -323,6 +323,14 @@
       "fb": 178.0,
       "mb": 199.5,
       "osr": 432.4
+    },
+    {
+      "d": "25 Dec",
+      "fw": 198.5,
+      "mw": 230.2,
+      "fb": 178.0,
+      "mb": 199.5,
+      "osr": 432.5
     }
   ]
 }
