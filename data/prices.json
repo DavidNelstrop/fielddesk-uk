@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-25T18:51:46Z",
-  "sourceLabel": "Barchart \u2022 25 Dec 18:51 UTC",
+  "updatedAt": "2026-12-28T09:10:45Z",
+  "sourceLabel": "Barchart \u2022 28 Dec 09:10 UTC",
   "autoSynced": true,
   "curveSources": {
     "iceWheat": "Barchart",
@@ -37,13 +37,13 @@
     "regional": {}
   },
   "fx": {
-    "gbpEur": 1.1958,
-    "date": "2026-12-25",
-    "gbpUsd": 1.2783
+    "gbpEur": 1.1955,
+    "date": "2026-12-28",
+    "gbpUsd": 1.2784
   },
   "macro": {
-    "brentUsd": 88.22,
-    "cbotWheatCents": 550.25
+    "brentUsd": 88.71,
+    "cbotWheatCents": 544.75
   },
   "futures": {
     "iceWheat": {
@@ -54,22 +54,22 @@
         {
           "m": "Jan-27",
           "p": 204.0,
-          "chg": -1.0
+          "chg": 0.0
         },
         {
           "m": "Mar-27",
           "p": 206.5,
-          "chg": -1.0
+          "chg": 0.0
         },
         {
           "m": "May-27",
           "p": 209.0,
-          "chg": -1.0
+          "chg": 0.0
         },
         {
           "m": "Jul-27",
           "p": 211.5,
-          "chg": -1.25
+          "chg": 0.0
         },
         {
           "m": "Nov-27",
@@ -195,42 +195,42 @@
         {
           "m": "Mar-27",
           "p": 510.9,
-          "chg": -3.6
+          "chg": 0.0
         },
         {
           "m": "May-27",
           "p": 511.2,
-          "chg": -2.6
+          "chg": 0.0
         },
         {
           "m": "Aug-27",
           "p": 508.9,
-          "chg": -0.9
+          "chg": 0.0
         },
         {
           "m": "Oct-27",
           "p": 505.2,
-          "chg": -0.7
+          "chg": 0.0
         },
         {
           "m": "Dec-27",
           "p": 502.8,
-          "chg": -0.7
+          "chg": 0.0
         },
         {
           "m": "Mar-28",
           "p": 502.6,
-          "chg": -1.5
+          "chg": 0.0
         },
         {
           "m": "May-28",
           "p": 495.8,
-          "chg": -1.6
+          "chg": 0.0
         },
         {
           "m": "Aug-28",
           "p": 487.2,
-          "chg": -1.6
+          "chg": 0.0
         }
       ]
     }
@@ -331,6 +331,14 @@
       "fb": 178.0,
       "mb": 199.5,
       "osr": 432.5
+    },
+    {
+      "d": "28 Dec",
+      "fw": 198.5,
+      "mw": 230.2,
+      "fb": 178.0,
+      "mb": 199.5,
+      "osr": 432.6
     }
   ]
 }
