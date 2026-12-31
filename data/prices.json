@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-30T23:24:51Z",
-  "sourceLabel": "Barchart \u2022 30 Dec 23:24 UTC",
+  "updatedAt": "2026-12-31T08:56:06Z",
+  "sourceLabel": "Barchart \u2022 31 Dec 08:56 UTC",
   "autoSynced": true,
   "curveSources": {
     "iceWheat": "Barchart",
@@ -37,13 +37,13 @@
     "regional": {}
   },
   "fx": {
-    "gbpEur": 1.1982,
-    "date": "2026-12-30",
-    "gbpUsd": 1.2753
+    "gbpEur": 1.1984,
+    "date": "2026-12-31",
+    "gbpUsd": 1.2739
   },
   "macro": {
-    "brentUsd": 85.46,
-    "cbotWheatCents": 552.25
+    "brentUsd": 87.86,
+    "cbotWheatCents": 548.75
   },
   "futures": {
     "iceWheat": {
@@ -194,43 +194,43 @@
       "contracts": [
         {
           "m": "Mar-27",
-          "p": 496.5,
-          "chg": -3.3
+          "p": 495.7,
+          "chg": -0.8
         },
         {
           "m": "May-27",
-          "p": 495.8,
-          "chg": -3.9
+          "p": 495.0,
+          "chg": -0.8
         },
         {
           "m": "Aug-27",
-          "p": 492.3,
-          "chg": -5.0
+          "p": 491.7,
+          "chg": -0.6
         },
         {
           "m": "Oct-27",
-          "p": 489.5,
-          "chg": -5.0
+          "p": 488.7,
+          "chg": -0.8
         },
         {
           "m": "Dec-27",
-          "p": 488.3,
-          "chg": -4.9
+          "p": 487.6,
+          "chg": -0.7
         },
         {
           "m": "Mar-28",
-          "p": 490.1,
-          "chg": -4.7
+          "p": 489.4,
+          "chg": -0.7
         },
         {
           "m": "May-28",
-          "p": 484.9,
-          "chg": -3.9
+          "p": 484.3,
+          "chg": -0.6
         },
         {
           "m": "Aug-28",
-          "p": 478.3,
-          "chg": -3.1
+          "p": 478.0,
+          "chg": -0.3
         }
       ]
     }
@@ -355,6 +355,14 @@
       "fb": 178.0,
       "mb": 199.5,
       "osr": 426.6
+    },
+    {
+      "d": "31 Dec",
+      "fw": 198.5,
+      "mw": 230.2,
+      "fb": 178.0,
+      "mb": 199.5,
+      "osr": 426.5
     }
   ]
 }
