@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2027-01-01T08:56:50Z",
-  "sourceLabel": "Barchart \u2022 01 Jan 08:56 UTC",
+  "updatedAt": "2027-01-01T13:58:59Z",
+  "sourceLabel": "Barchart \u2022 01 Jan 13:58 UTC",
   "autoSynced": true,
   "curveSources": {
     "iceWheat": "Barchart",
@@ -37,7 +37,7 @@
     "regional": {}
   },
   "fx": {
-    "gbpEur": 1.1997,
+    "gbpEur": 1.1999,
     "date": "2027-01-02",
     "gbpUsd": 1.2724
   },
@@ -370,7 +370,7 @@
       "mw": 230.2,
       "fb": 178.0,
       "mb": 199.5,
-      "osr": 431.7
+      "osr": 431.6
     }
   ]
 }
