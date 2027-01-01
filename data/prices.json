@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-31T18:51:12Z",
-  "sourceLabel": "Barchart \u2022 31 Dec 18:51 UTC",
+  "updatedAt": "2027-01-01T08:56:50Z",
+  "sourceLabel": "Barchart \u2022 01 Jan 08:56 UTC",
   "autoSynced": true,
   "curveSources": {
     "iceWheat": "Barchart",
@@ -37,13 +37,13 @@
     "regional": {}
   },
   "fx": {
-    "gbpEur": 1.1989,
-    "date": "2026-12-31",
+    "gbpEur": 1.1997,
+    "date": "2027-01-02",
     "gbpUsd": 1.2724
   },
   "macro": {
-    "brentUsd": 89.49,
-    "cbotWheatCents": 545.0
+    "brentUsd": 90.26,
+    "cbotWheatCents": 547.75
   },
   "futures": {
     "iceWheat": {
@@ -209,8 +209,8 @@
         },
         {
           "m": "Oct-27",
-          "p": 493.1,
-          "chg": 3.6
+          "p": 493.2,
+          "chg": 3.7
         },
         {
           "m": "Dec-27",
@@ -229,8 +229,8 @@
         },
         {
           "m": "Aug-28",
-          "p": 478.6,
-          "chg": 0.3
+          "p": 478.9,
+          "chg": 0.6
         }
       ]
     }
@@ -363,6 +363,14 @@
       "fb": 178.0,
       "mb": 199.5,
       "osr": 431.9
+    },
+    {
+      "d": "01 Jan",
+      "fw": 198.5,
+      "mw": 230.2,
+      "fb": 178.0,
+      "mb": 199.5,
+      "osr": 431.7
     }
   ]
 }
